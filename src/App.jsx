@@ -284,16 +284,6 @@ export default function App() {
           const speechSource = opts.speechSource ?? 'auto';
           speakDescription(description, { source: speechSource });
         }
-
-        if (
-          allowNarration &&
-          isCloseProximityDescription(description)
-        ) {
-          analyzeLockRef.current = false;
-          setTimeout(() => {
-            if (!cancelled) analyzeFrameImpl(opts);
-          }, 0);
-        }
       } catch {
         if (!cancelled && allowNarration) {
           setNarration('Unable to reach analysis service.');
