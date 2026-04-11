@@ -4,6 +4,7 @@ const BG = '#0a0a0f';
 const BLUE = '#4a9eff';
 const ANALYZE_URL = 'http://localhost:3001/analyze';
 const CONTACTS_API_URL = 'http://localhost:3001/contacts';
+const CONTACTS_ALERT_URL = 'http://localhost:3001/contacts/alert';
 const AUTO_UPDATE_INTERVAL_MS = 30_000;
 /** Ms after a voice command before another can run. */
 const VOICE_COMMAND_COOLDOWN_MS = 5000;
@@ -152,11 +153,11 @@ function handleKaylaVoiceCommand(
     return true;
   }
   if (t.includes('hey kayla help')) {
-    setScreen('emergency');
+    setScreen('help');
     return true;
   }
   if (t.includes('hey kayla sos')) {
-    window.location.href = 'tel:2092378664';
+    setScreen('sos');
     return true;
   }
 
@@ -212,6 +213,8 @@ export default function App() {
   const [newContactName, setNewContactName] = useState('');
   const [newContactPhone, setNewContactPhone] = useState('');
   const [contactsFormError, setContactsFormError] = useState('');
+  const [helpContactsList, setHelpContactsList] = useState([]);
+  const [helpContactsLoading, setHelpContactsLoading] = useState(false);
   const [ttsUi, setTtsUi] = useState({
     speaking: false,
     source: null,
@@ -410,6 +413,41 @@ export default function App() {
   }, [screen]);
 
   useEffect(() => {
+    if (screen !== 'help') return undefined;
+
+    let cancelled = false;
+    (async function loadHelpAndAlert() {
+      setHelpContactsLoading(true);
+      try {
+        void fetch(CONTACTS_ALERT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ location: null }),
+        }).catch(() => {});
+        const res = await fetch(CONTACTS_API_URL);
+        const data = await res.json().catch(() => ({}));
+        if (!cancelled && Array.isArray(data.contacts)) {
+          setHelpContactsList(data.contacts.slice(0, 4));
+        }
+      } catch {
+        if (!cancelled) setHelpContactsList([]);
+      } finally {
+        if (!cancelled) setHelpContactsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [screen]);
+
+  useEffect(() => {
+    if (screen !== 'sos') return undefined;
+    window.location.href = 'tel:911';
+    return undefined;
+  }, [screen]);
+
+  useEffect(() => {
     if (screen !== 'active') return undefined;
 
     const SpeechRecognition = window.webkitSpeechRecognition;
@@ -548,6 +586,18 @@ export default function App() {
 
   return (
     <>
+      <style>{`
+        @keyframes sixthSenseSosPulse {
+          0%, 100% {
+            transform: scale(1);
+            filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.55));
+          }
+          50% {
+            transform: scale(1.08);
+            filter: drop-shadow(0 0 32px rgba(239, 68, 68, 0.95));
+          }
+        }
+      `}</style>
       <video
         ref={videoRef}
         autoPlay
@@ -886,7 +936,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setScreen('emergency')}
+              onClick={() => setScreen('sos')}
               style={{
                 padding: '14px 8px',
                 fontSize: '14px',
@@ -1129,13 +1179,13 @@ export default function App() {
         </div>
       )}
 
-      {screen === 'emergency' && (
+      {screen === 'sos' && (
         <div
           style={{
             ...shell,
             background:
-              'linear-gradient(180deg, rgba(220, 38, 38, 0.22) 0%, rgba(10, 10, 15, 0.96) 45%, #0a0a0f 100%)',
-            borderTop: '3px solid rgba(220, 38, 38, 0.5)',
+              'linear-gradient(180deg, rgba(220, 38, 38, 0.2) 0%, rgba(10, 10, 15, 0.96) 40%, #0a0a0f 100%)',
+            borderTop: '3px solid rgba(220, 38, 38, 0.45)',
           }}
         >
           <div
@@ -1144,30 +1194,102 @@ export default function App() {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              paddingTop: '10vh',
-              gap: '16px',
+              justifyContent: 'center',
+              gap: '28px',
+              paddingTop: '6vh',
             }}
           >
             <div
               aria-hidden
               style={{
-                fontSize: '56px',
-                lineHeight: 1,
-                filter: 'drop-shadow(0 4px 12px rgba(220, 38, 38, 0.4))',
+                animation: 'sixthSenseSosPulse 1.2s ease-in-out infinite',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              ⚠️
+              <svg
+                width="120"
+                height="120"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden
+              >
+                <path
+                  d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+                  fill="#ef4444"
+                />
+              </svg>
             </div>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 'clamp(28px, 8vw, 36px)',
+                fontWeight: 800,
+                color: '#ef4444',
+                textAlign: 'center',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              Calling 911
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onClick={goActive}
+            style={{
+              width: '100%',
+              marginTop: 'auto',
+              padding: '16px 20px',
+              fontSize: '16px',
+              fontWeight: 600,
+              color: '#fff',
+              background: '#4b5563',
+              border: 'none',
+              borderRadius: '14px',
+              cursor: 'pointer',
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {screen === 'help' && (
+        <div
+          style={{
+            ...shell,
+            background:
+              'linear-gradient(180deg, rgba(220, 38, 38, 0.18) 0%, rgba(10, 10, 15, 0.96) 45%, #0a0a0f 100%)',
+            borderTop: '3px solid rgba(220, 38, 38, 0.4)',
+          }}
+        >
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              paddingTop: '8vh',
+              gap: '16px',
+              minHeight: 0,
+            }}
+          >
             <h2
               style={{
                 margin: 0,
                 fontSize: '22px',
                 fontWeight: 700,
-                color: '#ef4444',
+                color: '#fff',
+                textAlign: 'center',
+                maxWidth: '340px',
+                lineHeight: 1.3,
               }}
             >
-              SOS Active
+              Contacting Emergency Contacts
             </h2>
+
             <p
               style={{
                 margin: 0,
@@ -1178,38 +1300,54 @@ export default function App() {
                 lineHeight: 1.45,
               }}
             >
-              Notifying your emergency contacts
+              Sending your location to all contacts
             </p>
 
-            <ul
-              style={{
-                listStyle: 'none',
-                margin: '24px 0 0',
-                padding: 0,
-                width: '100%',
-                maxWidth: '360px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px',
-              }}
-            >
-              {['Mom', 'John'].map((name) => (
-                <li
-                  key={name}
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: '12px',
-                    background: 'rgba(30, 30, 42, 0.85)',
-                    border: '1px solid rgba(239, 68, 68, 0.25)',
-                    color: '#e5e7eb',
-                    fontSize: '16px',
-                    fontWeight: 600,
-                  }}
-                >
-                  {name}
-                </li>
-              ))}
-            </ul>
+            {helpContactsLoading ? (
+              <p style={{ color: '#9ca3af', marginTop: '16px' }}>Loading contacts…</p>
+            ) : (
+              <ul
+                style={{
+                  listStyle: 'none',
+                  margin: '16px 0 0',
+                  padding: 0,
+                  width: '100%',
+                  maxWidth: '360px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                  overflowY: 'auto',
+                }}
+              >
+                {helpContactsList.map((c, index) => (
+                  <li
+                    key={`${c.name}-${c.phone}-${index}`}
+                    style={{
+                      padding: '14px 16px',
+                      borderRadius: '12px',
+                      background: 'rgba(30, 30, 42, 0.85)',
+                      border: '1px solid rgba(239, 68, 68, 0.25)',
+                      color: '#e5e7eb',
+                      fontSize: '15px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span style={{ display: 'block', color: '#fff' }}>{c.name}</span>
+                    <span
+                      style={{
+                        display: 'block',
+                        marginTop: '4px',
+                        fontSize: '14px',
+                        fontWeight: 500,
+                        color: '#9ca3af',
+                      }}
+                    >
+                      {c.phone}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <button
