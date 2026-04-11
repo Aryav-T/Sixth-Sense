@@ -12,6 +12,7 @@ app.get('/', (req, res) => {
 
 app.use('/analyze', require('./routes/analyze'))
 app.use('/speak', require('./routes/speak'))
+app.use('/contacts', require('./routes/contacts'))
 
 app.listen(3001, () => {
   console.log(`Server running on port 3001`)
