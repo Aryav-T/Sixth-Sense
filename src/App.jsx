@@ -400,6 +400,11 @@ export default function App() {
 
       const transcript = buildFinalTranscript(event);
       if (!transcript) return;
+      if (!transcript.toLowerCase().includes('hey kayla')) return;
+
+      commandInProgressRef.current = true;
+      lastVoiceCommandAtRef.current = Date.now();
+
       console.log(`Heard (final): ${transcript}`);
 
       const handled = handleKaylaVoiceCommand(transcript, {
@@ -411,14 +416,14 @@ export default function App() {
       });
 
       if (handled) {
-        commandInProgressRef.current = true;
-        lastVoiceCommandAtRef.current = Date.now();
         manualStopRef.current = true;
         try {
           recognition.stop();
         } catch {
           /* noop */
         }
+      } else {
+        commandInProgressRef.current = false;
       }
     };
 
