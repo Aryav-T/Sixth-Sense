@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const BG = '#0a0a0f';
 const BLUE = '#4a9eff';
 const ANALYZE_URL = 'http://localhost:3001/analyze';
-const CAPTURE_INTERVAL_MS = 30_000;
+const CAPTURE_INTERVAL_MS = 15_000;
+let isSpeaking = false;
 
 function parseDescriptionFromResponse(data) {
   if (typeof data === 'string') return data;
@@ -11,6 +12,28 @@ function parseDescriptionFromResponse(data) {
   if (data && typeof data.text === 'string') return data.text;
   if (data && typeof data.message === 'string') return data.message;
   return null;
+}
+
+async function speakDescription(text) {
+  if (isSpeaking) return; // skip if already speaking
+  try {
+    isSpeaking = true;
+    const res = await fetch('http://localhost:3001/speak', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    })
+    const audioBlob = await res.blob()
+    const audioUrl = URL.createObjectURL(audioBlob)
+    const audio = new Audio(audioUrl)
+    audio.play()
+    audio.onended = () => {
+      isSpeaking = false;
+    }
+  } catch (err) {
+    console.error('Speech error:', err)
+    isSpeaking = false;
+  }
 }
 
 function isCloseProximityDescription(text) {
@@ -90,6 +113,7 @@ export default function App() {
         if (cancelled || !description) return;
 
         setNarration(description);
+        speakDescription(description);
 
         if (isCloseProximityDescription(description)) {
           analyzeLockRef.current = false;
