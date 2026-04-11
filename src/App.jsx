@@ -8,6 +8,7 @@ const CONTACTS_ALERT_URL = 'http://localhost:3001/contacts/alert';
 const AUTO_UPDATE_INTERVAL_MS = 30_000;
 /** Ms after a voice command before another can run. */
 const VOICE_COMMAND_COOLDOWN_MS = 5000;
+const COUNTDOWN_SECONDS = 15;
 let isSpeaking = false;
 let currentAudioEl = null;
 let currentSpeechUrl = null;
@@ -136,9 +137,26 @@ function shouldApplyNarration(opts, isPaused) {
  */
 function handleKaylaVoiceCommand(
   transcript,
-  { setScreen, setIsPaused, setAutoUpdate, setNarration, analyzeFrameRef },
+  {
+    setScreen,
+    setIsPaused,
+    setAutoUpdate,
+    setNarration,
+    analyzeFrameRef,
+    screenRef,
+  },
 ) {
   const t = transcript.toLowerCase();
+
+  if (t.includes('hey kayla cancel')) {
+    if (screenRef.current === 'sos' || screenRef.current === 'help') {
+      stopElevenLabsPlayback();
+      setIsPaused(false);
+      setScreen('active');
+      return true;
+    }
+    return false;
+  }
 
   if (t.includes('hey kayla turn auto on')) {
     setAutoUpdate(true);
@@ -215,6 +233,8 @@ export default function App() {
   const [contactsFormError, setContactsFormError] = useState('');
   const [helpContactsList, setHelpContactsList] = useState([]);
   const [helpContactsLoading, setHelpContactsLoading] = useState(false);
+  const [sosSecondsLeft, setSosSecondsLeft] = useState(null);
+  const [helpSecondsLeft, setHelpSecondsLeft] = useState(null);
   const [ttsUi, setTtsUi] = useState({
     speaking: false,
     source: null,
@@ -228,6 +248,11 @@ export default function App() {
   const lastVoiceCommandAtRef = useRef(0);
   const commandInProgressRef = useRef(false);
   const manualStopRef = useRef(false);
+  const screenRef = useRef(screen);
+
+  useEffect(() => {
+    screenRef.current = screen;
+  }, [screen]);
 
   useEffect(() => {
     isPausedRef.current = isPaused;
@@ -242,11 +267,27 @@ export default function App() {
   });
 
   useEffect(() => {
-    if (screen !== 'active') {
+    const stopFully = screen === 'launch' || screen === 'contacts';
+
+    if (stopFully) {
       setIsPaused(false);
       setAutoUpdate(false);
       stopElevenLabsPlayback();
       setTtsUi({ speaking: false, source: null });
+      if (intervalRef.current != null) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+      const el = videoRef.current;
+      if (el) el.srcObject = null;
+      return undefined;
+    }
+
+    if (screen !== 'active') {
       if (intervalRef.current != null) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -416,14 +457,9 @@ export default function App() {
     if (screen !== 'help') return undefined;
 
     let cancelled = false;
-    (async function loadHelpAndAlert() {
+    (async function loadHelpContacts() {
       setHelpContactsLoading(true);
       try {
-        void fetch(CONTACTS_ALERT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ location: null }),
-        }).catch(() => {});
         const res = await fetch(CONTACTS_API_URL);
         const data = await res.json().catch(() => ({}));
         if (!cancelled && Array.isArray(data.contacts)) {
@@ -442,13 +478,67 @@ export default function App() {
   }, [screen]);
 
   useEffect(() => {
-    if (screen !== 'sos') return undefined;
-    window.location.href = 'tel:911';
-    return undefined;
+    if (screen !== 'help') {
+      setHelpSecondsLeft(null);
+      return undefined;
+    }
+
+    setHelpSecondsLeft(COUNTDOWN_SECONDS);
+    speakDescription(
+      'Contacting your emergency contacts in 15 seconds, say cancel or press cancel to stop.',
+      { source: 'triggered' },
+    );
+
+    let remaining = COUNTDOWN_SECONDS;
+    const intervalId = window.setInterval(() => {
+      remaining -= 1;
+      setHelpSecondsLeft(remaining);
+      if (remaining <= 0) {
+        window.clearInterval(intervalId);
+        void fetch(CONTACTS_ALERT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ location: null }),
+        }).catch(() => {});
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
   }, [screen]);
 
   useEffect(() => {
-    if (screen !== 'active') return undefined;
+    if (screen !== 'sos') {
+      setSosSecondsLeft(null);
+      return undefined;
+    }
+
+    setSosSecondsLeft(COUNTDOWN_SECONDS);
+    speakDescription(
+      'Calling 911 in 15 seconds, say cancel or press cancel to stop.',
+      { source: 'triggered' },
+    );
+
+    let remaining = COUNTDOWN_SECONDS;
+    const intervalId = window.setInterval(() => {
+      remaining -= 1;
+      setSosSecondsLeft(remaining);
+      if (remaining <= 0) {
+        window.clearInterval(intervalId);
+        window.location.href = 'tel:2092378664';
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [screen]);
+
+  useEffect(() => {
+    if (screen !== 'active' && screen !== 'sos' && screen !== 'help') {
+      return undefined;
+    }
 
     const SpeechRecognition = window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -489,6 +579,7 @@ export default function App() {
         setAutoUpdate,
         setNarration,
         analyzeFrameRef,
+        screenRef,
       });
 
       if (handled) {
@@ -582,6 +673,11 @@ export default function App() {
   const goActive = () => {
     setIsPaused(false);
     setScreen('active');
+  };
+
+  const cancelCountdownAndGoActive = () => {
+    stopElevenLabsPlayback();
+    goActive();
   };
 
   return (
@@ -1206,25 +1302,17 @@ export default function App() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                fontSize: 'clamp(72px, 22vw, 110px)',
+                lineHeight: 1,
+                filter: 'drop-shadow(0 0 18px rgba(239, 68, 68, 0.65))',
               }}
             >
-              <svg
-                width="120"
-                height="120"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden
-              >
-                <path
-                  d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
-                  fill="#ef4444"
-                />
-              </svg>
+              ☎️
             </div>
             <h1
               style={{
                 margin: 0,
-                fontSize: 'clamp(28px, 8vw, 36px)',
+                fontSize: 'clamp(28px, 8vw, 40px)',
                 fontWeight: 800,
                 color: '#ef4444',
                 textAlign: 'center',
@@ -1233,17 +1321,28 @@ export default function App() {
             >
               Calling 911
             </h1>
+            <div
+              aria-live="polite"
+              style={{
+                fontSize: 'clamp(44px, 14vw, 64px)',
+                fontWeight: 800,
+                color: '#fca5a5',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {sosSecondsLeft != null ? sosSecondsLeft : COUNTDOWN_SECONDS}
+            </div>
           </div>
 
           <button
             type="button"
-            onClick={goActive}
+            onClick={cancelCountdownAndGoActive}
             style={{
               width: '100%',
               marginTop: 'auto',
-              padding: '16px 20px',
-              fontSize: '16px',
-              fontWeight: 600,
+              padding: '20px 24px',
+              fontSize: '18px',
+              fontWeight: 700,
               color: '#fff',
               background: '#4b5563',
               border: 'none',
@@ -1290,18 +1389,17 @@ export default function App() {
               Contacting Emergency Contacts
             </h2>
 
-            <p
+            <div
+              aria-live="polite"
               style={{
-                margin: 0,
-                fontSize: '15px',
-                color: '#9ca3af',
-                textAlign: 'center',
-                maxWidth: '320px',
-                lineHeight: 1.45,
+                fontSize: 'clamp(44px, 14vw, 64px)',
+                fontWeight: 800,
+                color: '#fca5a5',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
-              Sending your location to all contacts
-            </p>
+              {helpSecondsLeft != null ? helpSecondsLeft : COUNTDOWN_SECONDS}
+            </div>
 
             {helpContactsLoading ? (
               <p style={{ color: '#9ca3af', marginTop: '16px' }}>Loading contacts…</p>
@@ -1352,13 +1450,13 @@ export default function App() {
 
           <button
             type="button"
-            onClick={goActive}
+            onClick={cancelCountdownAndGoActive}
             style={{
               width: '100%',
               marginTop: 'auto',
-              padding: '16px 20px',
-              fontSize: '16px',
-              fontWeight: 600,
+              padding: '20px 24px',
+              fontSize: '18px',
+              fontWeight: 700,
               color: '#fff',
               background: '#4b5563',
               border: 'none',
