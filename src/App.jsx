@@ -3,8 +3,54 @@ import { useEffect, useRef, useState } from 'react';
 const BG = '#0a0a0f';
 const BLUE = '#4a9eff';
 const ANALYZE_URL = 'http://localhost:3001/analyze';
-const CAPTURE_INTERVAL_MS = 15_000;
+const AUTO_UPDATE_INTERVAL_MS = 30_000;
+/** Ms after a voice command before another can run. */
+const VOICE_COMMAND_COOLDOWN_MS = 5000;
 let isSpeaking = false;
+let currentAudioEl = null;
+let currentSpeechUrl = null;
+
+/** Set from App so speak + UI stay in sync with pause and TTS state. */
+const ttsBridge = {
+  getMuted: () => false,
+  onStart: (_source) => {},
+  onEnd: () => {},
+};
+
+/**
+ * Final transcripts only from this event's new slice (resultIndex → end).
+ * Avoids re-matching commands on older finals from the same session before restart.
+ */
+function buildFinalTranscript(event) {
+  const { results, resultIndex } = event;
+  let text = '';
+  for (let i = resultIndex; i < results.length; i++) {
+    if (results[i].isFinal) {
+      text += results[i][0]?.transcript ?? '';
+    }
+  }
+  return text.trim();
+}
+
+function hasNewFinalResult(event) {
+  for (let i = event.resultIndex; i < event.results.length; i++) {
+    if (event.results[i].isFinal) return true;
+  }
+  return false;
+}
+
+function stopElevenLabsPlayback() {
+  if (currentAudioEl) {
+    currentAudioEl.pause();
+    currentAudioEl = null;
+  }
+  if (currentSpeechUrl) {
+    URL.revokeObjectURL(currentSpeechUrl);
+    currentSpeechUrl = null;
+  }
+  isSpeaking = false;
+  ttsBridge.onEnd();
+}
 
 function parseDescriptionFromResponse(data) {
   if (typeof data === 'string') return data;
@@ -14,25 +60,60 @@ function parseDescriptionFromResponse(data) {
   return null;
 }
 
-async function speakDescription(text) {
-  if (isSpeaking) return; // skip if already speaking
+async function speakDescription(
+  text,
+  { source = 'auto' } = {},
+) {
+  if (!text || ttsBridge.getMuted()) return;
+  if (isSpeaking) return;
   try {
-    isSpeaking = true;
     const res = await fetch('http://localhost:3001/speak', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
-    })
-    const audioBlob = await res.blob()
-    const audioUrl = URL.createObjectURL(audioBlob)
-    const audio = new Audio(audioUrl)
-    audio.play()
+    });
+    if (ttsBridge.getMuted()) return;
+    const audioBlob = await res.blob();
+    const audioUrl = URL.createObjectURL(audioBlob);
+    if (ttsBridge.getMuted()) {
+      URL.revokeObjectURL(audioUrl);
+      return;
+    }
+    currentSpeechUrl = audioUrl;
+    const audio = new Audio(audioUrl);
+    currentAudioEl = audio;
+    isSpeaking = true;
+    ttsBridge.onStart(source);
     audio.onended = () => {
       isSpeaking = false;
+      currentAudioEl = null;
+      if (currentSpeechUrl) {
+        URL.revokeObjectURL(currentSpeechUrl);
+        currentSpeechUrl = null;
+      }
+      ttsBridge.onEnd();
+    };
+    try {
+      await audio.play();
+    } catch (playErr) {
+      console.error('Speech play error:', playErr);
+      isSpeaking = false;
+      currentAudioEl = null;
+      if (currentSpeechUrl) {
+        URL.revokeObjectURL(currentSpeechUrl);
+        currentSpeechUrl = null;
+      }
+      ttsBridge.onEnd();
     }
   } catch (err) {
-    console.error('Speech error:', err)
+    console.error('Speech error:', err);
     isSpeaking = false;
+    currentAudioEl = null;
+    if (currentSpeechUrl) {
+      URL.revokeObjectURL(currentSpeechUrl);
+      currentSpeechUrl = null;
+    }
+    ttsBridge.onEnd();
   }
 }
 
@@ -43,19 +124,103 @@ function isCloseProximityDescription(text) {
   return /\bclose\b/.test(lower);
 }
 
+function shouldApplyNarration(opts, isPaused) {
+  return opts.updateNarration === true || !isPaused;
+}
+
+/**
+ * Valid voice commands only (plain "hey kayla" does nothing).
+ * Longer phrases first; returns true if a command ran (caller restarts recognition to clear buffer).
+ */
+function handleKaylaVoiceCommand(
+  transcript,
+  { setScreen, setIsPaused, setAutoUpdate, setNarration, analyzeFrameRef },
+) {
+  const t = transcript.toLowerCase();
+
+  if (t.includes('hey kayla turn off auto updates')) {
+    setAutoUpdate(false);
+    setNarration('Auto updates off');
+    speakDescription('Auto updates off', { source: 'triggered' });
+    return true;
+  }
+  if (t.includes('hey kayla turn on auto updates')) {
+    setAutoUpdate(true);
+    setNarration('Auto updates on');
+    speakDescription('Auto updates on', { source: 'triggered' });
+    return true;
+  }
+
+  if (t.includes('hey kayla update')) {
+    setIsPaused(false);
+    queueMicrotask(() =>
+      analyzeFrameRef.current?.({
+        updateNarration: true,
+        speechSource: 'triggered',
+      }),
+    );
+    return true;
+  }
+  if (t.includes('hey kayla sos')) {
+    setScreen('emergency');
+    return true;
+  }
+  if (t.includes('hey kayla pause')) {
+    setIsPaused(true);
+    stopElevenLabsPlayback();
+    return true;
+  }
+  if (t.includes('hey kayla resume')) {
+    setIsPaused(false);
+    queueMicrotask(() =>
+      analyzeFrameRef.current?.({
+        updateNarration: true,
+        speechSource: 'triggered',
+      }),
+    );
+    return true;
+  }
+
+  return false;
+}
+
 export default function App() {
   const [screen, setScreen] = useState('launch');
   const [narration, setNarration] = useState('Path is clear.');
   const [isPaused, setIsPaused] = useState(false);
+  const [autoUpdate, setAutoUpdate] = useState(false);
+  const [ttsUi, setTtsUi] = useState({
+    speaking: false,
+    source: null,
+  });
 
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const intervalRef = useRef(null);
   const analyzeFrameRef = useRef(null);
+  const isPausedRef = useRef(isPaused);
+  const lastVoiceCommandAtRef = useRef(0);
+  const commandInProgressRef = useRef(false);
+  const manualStopRef = useRef(false);
+
+  useEffect(() => {
+    isPausedRef.current = isPaused;
+  }, [isPaused]);
+
+  useEffect(() => {
+    ttsBridge.getMuted = () => isPausedRef.current;
+    ttsBridge.onStart = (source) =>
+      setTtsUi({ speaking: true, source });
+    ttsBridge.onEnd = () =>
+      setTtsUi({ speaking: false, source: null });
+  });
 
   useEffect(() => {
     if (screen !== 'active') {
       setIsPaused(false);
+      setAutoUpdate(false);
+      stopElevenLabsPlayback();
+      setTtsUi({ speaking: false, source: null });
       if (intervalRef.current != null) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -74,7 +239,7 @@ export default function App() {
     const ctx = canvas.getContext('2d');
     const analyzeLockRef = { current: false };
 
-    async function analyzeFrameImpl() {
+    async function analyzeFrameImpl(opts = {}) {
       const video = videoRef.current;
       const stream = streamRef.current;
       if (cancelled || !video || !stream || analyzeLockRef.current) return;
@@ -86,6 +251,8 @@ export default function App() {
       const w = video.videoWidth;
       const h = video.videoHeight;
       if (!w || !h) return;
+
+      const allowNarration = shouldApplyNarration(opts, isPausedRef.current);
 
       analyzeLockRef.current = true;
       try {
@@ -102,7 +269,7 @@ export default function App() {
         });
 
         if (cancelled || !res.ok) {
-          if (!cancelled && !res.ok) {
+          if (!cancelled && !res.ok && allowNarration) {
             setNarration('Analysis request failed. Path is clear.');
           }
           return;
@@ -112,17 +279,23 @@ export default function App() {
         const description = parseDescriptionFromResponse(data);
         if (cancelled || !description) return;
 
-        setNarration(description);
-        speakDescription(description);
+        if (allowNarration) {
+          setNarration(description);
+          const speechSource = opts.speechSource ?? 'auto';
+          speakDescription(description, { source: speechSource });
+        }
 
-        if (isCloseProximityDescription(description)) {
+        if (
+          allowNarration &&
+          isCloseProximityDescription(description)
+        ) {
           analyzeLockRef.current = false;
           setTimeout(() => {
-            if (!cancelled) analyzeFrameImpl();
+            if (!cancelled) analyzeFrameImpl(opts);
           }, 0);
         }
       } catch {
-        if (!cancelled) {
+        if (!cancelled && allowNarration) {
           setNarration('Unable to reach analysis service.');
         }
       } finally {
@@ -130,7 +303,7 @@ export default function App() {
       }
     }
 
-    analyzeFrameRef.current = analyzeFrameImpl;
+    analyzeFrameRef.current = (o) => analyzeFrameImpl(o);
 
     (async function startCamera() {
       try {
@@ -172,7 +345,7 @@ export default function App() {
   }, [screen]);
 
   useEffect(() => {
-    if (screen !== 'active' || isPaused) {
+    if (screen !== 'active' || !autoUpdate || isPaused) {
       if (intervalRef.current != null) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -187,7 +360,7 @@ export default function App() {
       }
     };
     tick();
-    intervalRef.current = window.setInterval(tick, CAPTURE_INTERVAL_MS);
+    intervalRef.current = window.setInterval(tick, AUTO_UPDATE_INTERVAL_MS);
 
     return () => {
       cancelled = true;
@@ -196,10 +369,10 @@ export default function App() {
         intervalRef.current = null;
       }
     };
-  }, [screen, isPaused]);
+  }, [screen, autoUpdate, isPaused]);
 
   useEffect(() => {
-    if (screen !== 'active' || isPaused) return undefined;
+    if (screen !== 'active') return undefined;
 
     const SpeechRecognition = window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -212,29 +385,70 @@ export default function App() {
     recognition.interimResults = true;
     recognition.lang = 'en-US';
 
-    recognition.onstart = () => console.log('Recognition started');
+    recognition.onstart = () => {
+      console.log('Recognition started');
+    };
 
     recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map((r) => r[0].transcript)
-        .join('')
-        .trim();
-      console.log(`Heard: ${transcript}`);
-      if (transcript.toLowerCase().includes('hey kayla')) {
-        analyzeFrameRef.current?.();
+      if (commandInProgressRef.current) return;
+      if (!hasNewFinalResult(event)) return;
+
+      const now = Date.now();
+      if (now - lastVoiceCommandAtRef.current < VOICE_COMMAND_COOLDOWN_MS) {
+        return;
+      }
+
+      const transcript = buildFinalTranscript(event);
+      if (!transcript) return;
+      console.log(`Heard (final): ${transcript}`);
+
+      const handled = handleKaylaVoiceCommand(transcript, {
+        setScreen,
+        setIsPaused,
+        setAutoUpdate,
+        setNarration,
+        analyzeFrameRef,
+      });
+
+      if (handled) {
+        commandInProgressRef.current = true;
+        lastVoiceCommandAtRef.current = Date.now();
+        manualStopRef.current = true;
+        try {
+          recognition.stop();
+        } catch {
+          /* noop */
+        }
       }
     };
 
-    recognition.onerror = (e) => console.log('Error:', e.error);
+    recognition.onerror = (e) => {
+      if (e.error !== 'aborted') console.log('Error:', e.error);
+    };
 
     let alive = true;
     recognition.onend = () => {
       if (!alive) return;
+      if (manualStopRef.current) {
+        manualStopRef.current = false;
+        commandInProgressRef.current = false;
+        setTimeout(() => {
+          if (!alive) return;
+          manualStopRef.current = false;
+          try {
+            recognition.start();
+          } catch {
+            /* already running */
+          }
+        }, 500);
+        return;
+      }
       try {
         recognition.start();
       } catch {
         /* already running */
       }
+      manualStopRef.current = false;
     };
 
     try {
@@ -245,6 +459,9 @@ export default function App() {
 
     return () => {
       alive = false;
+      commandInProgressRef.current = false;
+      manualStopRef.current = false;
+      lastVoiceCommandAtRef.current = 0;
       try {
         recognition.stop();
       } catch {
@@ -255,7 +472,7 @@ export default function App() {
       recognition.onerror = null;
       recognition.onend = null;
     };
-  }, [screen, isPaused]);
+  }, [screen]);
 
   const hiddenVideoStyle = {
     position: 'fixed',
@@ -371,28 +588,118 @@ export default function App() {
           <div
             style={{
               display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
+              flexDirection: 'column',
+              gap: '8px',
               marginBottom: '16px',
             }}
           >
-            <span
-              aria-hidden
+            <div
               style={{
-                width: '12px',
-                height: '12px',
-                borderRadius: '50%',
-                background: isPaused ? '#6b7280' : '#22c55e',
-                boxShadow: isPaused
-                  ? 'none'
-                  : '0 0 0 4px rgba(34, 197, 94, 0.25)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
               }}
-            />
-            <span
-              style={{ fontSize: '14px', color: '#d1d5db', fontWeight: 500 }}
             >
-              {isPaused ? 'Paused' : 'Listening...'}
-            </span>
+              <span
+                aria-hidden
+                style={{
+                  width: '12px',
+                  height: '12px',
+                  borderRadius: '50%',
+                  background: isPaused
+                    ? '#6b7280'
+                    : ttsUi.speaking
+                      ? '#a855f7'
+                      : '#22c55e',
+                  boxShadow:
+                    isPaused || ttsUi.speaking
+                      ? ttsUi.speaking
+                        ? '0 0 0 4px rgba(168, 85, 247, 0.28)'
+                        : 'none'
+                      : '0 0 0 4px rgba(34, 197, 94, 0.25)',
+                }}
+              />
+              <span
+                style={{
+                  fontSize: '14px',
+                  color: '#d1d5db',
+                  fontWeight: 500,
+                }}
+              >
+                {isPaused
+                  ? 'Paused...'
+                  : ttsUi.speaking
+                    ? ttsUi.source === 'triggered'
+                      ? 'Speaking… (you asked)'
+                      : 'Speaking… (automatic)'
+                    : 'Listening...'}
+              </span>
+            </div>
+            {!isPaused && ttsUi.speaking && (
+              <span
+                style={{
+                  fontSize: '12px',
+                  color: '#6b7280',
+                  paddingLeft: '22px',
+                  lineHeight: 1.35,
+                }}
+              >
+                {ttsUi.source === 'triggered'
+                  ? 'This reply is from Ask or a voice command.'
+                  : 'This reply is from the timed scan.'}
+              </span>
+            )}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                paddingLeft: '2px',
+                paddingTop: '4px',
+              }}
+            >
+              <span
+                id="auto-update-label"
+                style={{ fontSize: '13px', color: '#9ca3af', fontWeight: 500 }}
+              >
+                Auto
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={autoUpdate}
+                aria-labelledby="auto-update-label"
+                onClick={() => setAutoUpdate((v) => !v)}
+                style={{
+                  position: 'relative',
+                  width: '44px',
+                  height: '24px',
+                  flexShrink: 0,
+                  borderRadius: '12px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  background: autoUpdate ? BLUE : '#374151',
+                  transition: 'background 0.15s ease',
+                  padding: 0,
+                }}
+              >
+                <span
+                  aria-hidden
+                  style={{
+                    position: 'absolute',
+                    top: '3px',
+                    left: autoUpdate ? '23px' : '3px',
+                    width: '18px',
+                    height: '18px',
+                    borderRadius: '50%',
+                    background: '#fff',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.35)',
+                    transition: 'left 0.15s ease',
+                  }}
+                />
+              </button>
+            </div>
           </div>
 
           <div
@@ -450,7 +757,12 @@ export default function App() {
           >
             <button
               type="button"
-              onClick={() => analyzeFrameRef.current?.()}
+              onClick={() =>
+                analyzeFrameRef.current?.({
+                  updateNarration: true,
+                  speechSource: 'triggered',
+                })
+              }
               style={{
                 padding: '14px 8px',
                 fontSize: '14px',
@@ -466,7 +778,20 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setIsPaused((p) => !p)}
+              onClick={() => {
+                if (isPaused) {
+                  setIsPaused(false);
+                  queueMicrotask(() =>
+                    analyzeFrameRef.current?.({
+                      updateNarration: true,
+                      speechSource: 'triggered',
+                    }),
+                  );
+                } else {
+                  setIsPaused(true);
+                  stopElevenLabsPlayback();
+                }
+              }}
               style={{
                 padding: '14px 8px',
                 fontSize: '14px',
