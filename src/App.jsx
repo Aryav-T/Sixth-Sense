@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import KaylaAvatar from './components/KaylaAvatar';
 
 const BG = '#0a0a0f';
 const BLUE = '#4a9eff';
@@ -21,7 +22,10 @@ function isCloseProximityDescription(text) {
 }
 
 export default function App() {
+  const kaylaRef = useRef(null);
   const [avatarUrl, setAvatarUrl] = useState(null);
+  const [livekitUrl, setLivekitUrl] = useState(null);
+  const [livekitToken, setLivekitToken] = useState(null);
   const [screen, setScreen] = useState('launch');
   const [narration, setNarration] = useState('Path is clear.');
   const [isPaused, setIsPaused] = useState(false);
@@ -39,7 +43,8 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' }
       })
       const data = await res.json()
-      setAvatarUrl(data.url)
+      setLivekitUrl(data.livekit_url)
+      setLivekitToken(data.livekit_client_token)
     } catch (err) {
       console.error('Avatar error:', err)
     }
@@ -47,25 +52,15 @@ export default function App() {
 
   async function speakDescription(text) {
     if (isSpeakingRef.current) return;
-    try {
-      isSpeakingRef.current = true;
-      const res = await fetch('http://localhost:3001/speak', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      })
-      const audioBlob = await res.blob()
-      const audioUrl = URL.createObjectURL(audioBlob)
-      const audio = new Audio(audioUrl)
-      audio.play()
-      audio.onended = () => {
-        isSpeakingRef.current = false;
-      }
-    } catch (err) {
-      console.error('Speech error:', err)
-      isSpeakingRef.current = false;
+    isSpeakingRef.current = true;
+    if (kaylaRef.current) {
+      kaylaRef.current.speak(text);
     }
-  }
+    const duration = Math.max(3000, text.length * 60);
+    setTimeout(() => {
+      isSpeakingRef.current = false;
+    }, duration);
+}
 
   useEffect(() => {
     fetchAvatarSession()
@@ -305,6 +300,9 @@ export default function App() {
 
   return (
     <>
+      <div style={{position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: '420px', zIndex: screen === 'active' ? 1 : -1, opacity: screen === 'active' ? 1 : 0, pointerEvents: screen === 'active' ? 'auto' : 'none' }}>
+        <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+      </div>
       <video
         ref={videoRef}
         autoPlay
@@ -326,16 +324,6 @@ export default function App() {
           </header>
 
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
-            {avatarUrl ? (
-              <iframe
-                  src={avatarUrl}
-                  allow="microphone"
-                  title="Kayla Avatar"
-                  style={{ width: '100%', maxWidth: '420px', height: '280px', border: 'none', borderRadius: '14px', background: '#12121a' }}
-              />
-            ) : (
-              <div style={{ width: 'min(56vw, 220px)', height: 'min(56vw, 220px)', borderRadius: '50%', border: `3px solid ${BLUE}`, background: '#12121a' }} />
-            )}
           </div>
 
           <button
@@ -347,7 +335,6 @@ export default function App() {
           </button>
         </div>
       )}
-
       {screen === 'active' && (
         <div style={shell}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
@@ -357,18 +344,7 @@ export default function App() {
             </span>
           </div>
 
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', minHeight: 0 }}>
-            {avatarUrl ? (
-              <iframe
-                  src={avatarUrl}
-                  allow="microphone"
-                  title="Kayla Avatar"
-                  style={{ width: '100%', maxWidth: '420px', height: '280px', border: 'none', borderRadius: '14px', background: '#12121a' }}
-              />
-            ) : (
-              <div style={{ width: 'min(52vw, 200px)', height: 'min(52vw, 200px)', borderRadius: '50%', border: `3px solid ${BLUE}`, background: '#12121a' }} />
-            )}
-
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', minHeight: 0, paddingTop: '300px' }}>
             <div
               role="status"
               aria-live="polite"
