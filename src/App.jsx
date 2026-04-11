@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const BG = '#0a0a0f';
 const BLUE = '#4a9eff';
 const ANALYZE_URL = 'http://localhost:3001/analyze';
+const CONTACTS_API_URL = 'http://localhost:3001/contacts';
 const AUTO_UPDATE_INTERVAL_MS = 30_000;
 /** Ms after a voice command before another can run. */
 const VOICE_COMMAND_COOLDOWN_MS = 5000;
@@ -138,6 +139,27 @@ function handleKaylaVoiceCommand(
 ) {
   const t = transcript.toLowerCase();
 
+  if (t.includes('hey kayla turn auto on')) {
+    setAutoUpdate(true);
+    setNarration('Auto updates on');
+    speakDescription('Auto updates on', { source: 'triggered' });
+    return true;
+  }
+  if (t.includes('hey kayla turn auto off')) {
+    setAutoUpdate(false);
+    setNarration('Auto updates off');
+    speakDescription('Auto updates off', { source: 'triggered' });
+    return true;
+  }
+  if (t.includes('hey kayla help')) {
+    setScreen('emergency');
+    return true;
+  }
+  if (t.includes('hey kayla sos')) {
+    window.location.href = 'tel:2092378664';
+    return true;
+  }
+
   if (t.includes('hey kayla turn off auto updates')) {
     setAutoUpdate(false);
     setNarration('Auto updates off');
@@ -159,10 +181,6 @@ function handleKaylaVoiceCommand(
         speechSource: 'triggered',
       }),
     );
-    return true;
-  }
-  if (t.includes('hey kayla sos')) {
-    setScreen('emergency');
     return true;
   }
   if (t.includes('hey kayla pause')) {
@@ -189,6 +207,11 @@ export default function App() {
   const [narration, setNarration] = useState('Path is clear.');
   const [isPaused, setIsPaused] = useState(false);
   const [autoUpdate, setAutoUpdate] = useState(false);
+  const [contactsList, setContactsList] = useState([]);
+  const [contactsLoading, setContactsLoading] = useState(false);
+  const [newContactName, setNewContactName] = useState('');
+  const [newContactPhone, setNewContactPhone] = useState('');
+  const [contactsFormError, setContactsFormError] = useState('');
   const [ttsUi, setTtsUi] = useState({
     speaking: false,
     source: null,
@@ -360,6 +383,31 @@ export default function App() {
       }
     };
   }, [screen, autoUpdate, isPaused]);
+
+  useEffect(() => {
+    if (screen !== 'contacts') return undefined;
+
+    let cancelled = false;
+    (async function loadContacts() {
+      setContactsLoading(true);
+      try {
+        const res = await fetch(CONTACTS_API_URL);
+        const data = await res.json().catch(() => ({}));
+        if (!cancelled) {
+          const list = Array.isArray(data.contacts) ? data.contacts : [];
+          setContactsList(list.slice(0, 4));
+        }
+      } catch {
+        if (!cancelled) setContactsList([]);
+      } finally {
+        if (!cancelled) setContactsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [screen]);
 
   useEffect(() => {
     if (screen !== 'active') return undefined;
@@ -579,13 +627,49 @@ export default function App() {
       )}
 
       {screen === 'active' && (
-        <div style={shell}>
+        <div style={{ ...shell, position: 'relative' }}>
+          <button
+            type="button"
+            aria-label="Emergency contacts"
+            onClick={() => setScreen('contacts')}
+            style={{
+              position: 'absolute',
+              top: '12px',
+              right: '12px',
+              zIndex: 2,
+              width: '40px',
+              height: '40px',
+              padding: 0,
+              border: '1px solid #2a2a38',
+              borderRadius: '10px',
+              background: '#14141f',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden
+            >
+              <path
+                d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0h-.29c.28.62.29 1.26.29 1.91V19h6v-1.5c0-1.47-2.97-2.5-6-2.5z"
+                fill="#9ca3af"
+              />
+            </svg>
+          </button>
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
               marginBottom: '16px',
+              paddingRight: '48px',
             }}
           >
             <div
@@ -817,6 +901,231 @@ export default function App() {
               SOS
             </button>
           </div>
+        </div>
+      )}
+
+      {screen === 'contacts' && (
+        <div style={shell}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              marginBottom: '20px',
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Back to active screen"
+              onClick={() => setScreen('active')}
+              style={{
+                flexShrink: 0,
+                width: '40px',
+                height: '40px',
+                border: '1px solid #2a2a38',
+                borderRadius: '10px',
+                background: '#14141f',
+                color: '#fff',
+                fontSize: '20px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 0,
+              }}
+            >
+              ←
+            </button>
+            <h1
+              style={{
+                margin: 0,
+                flex: 1,
+                fontSize: '20px',
+                fontWeight: 700,
+                color: '#fff',
+                textAlign: 'center',
+              }}
+            >
+              Emergency Contacts
+            </h1>
+            <span style={{ width: '40px', flexShrink: 0 }} aria-hidden />
+          </div>
+
+          {contactsLoading ? (
+            <p style={{ color: '#9ca3af', textAlign: 'center', margin: '24px 0' }}>
+              Loading…
+            </p>
+          ) : (
+            <ul
+              style={{
+                listStyle: 'none',
+                margin: 0,
+                padding: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                marginBottom: '16px',
+              }}
+            >
+              {contactsList.map((c, index) => (
+                <li
+                  key={`${c.name}-${c.phone}-${index}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    background: '#14141f',
+                    border: '1px solid #1f1f2e',
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: '16px',
+                        fontWeight: 600,
+                        color: '#fff',
+                      }}
+                    >
+                      {c.name}
+                    </div>
+                    <div style={{ fontSize: '14px', color: '#9ca3af', marginTop: '4px' }}>
+                      {c.phone}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${c.name}`}
+                    onClick={async () => {
+                      try {
+                        const res = await fetch(`${CONTACTS_API_URL}/${index}`, {
+                          method: 'DELETE',
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && Array.isArray(data.contacts)) {
+                          setContactsList(data.contacts.slice(0, 4));
+                        }
+                      } catch {
+                        /* noop */
+                      }
+                    }}
+                    style={{
+                      flexShrink: 0,
+                      padding: '8px 12px',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      color: '#fff',
+                      background: '#dc2626',
+                      border: 'none',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setContactsFormError('');
+              const name = newContactName.trim();
+              const phone = newContactPhone.trim();
+              if (!name || !phone) {
+                setContactsFormError('Name and phone are required.');
+                return;
+              }
+              try {
+                const res = await fetch(CONTACTS_API_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ name, phone }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                  setContactsFormError(data.error || 'Could not add contact.');
+                  return;
+                }
+                if (Array.isArray(data.contacts)) {
+                  setContactsList(data.contacts.slice(0, 4));
+                }
+                setNewContactName('');
+                setNewContactPhone('');
+              } catch {
+                setContactsFormError('Network error.');
+              }
+            }}
+            style={{
+              marginTop: 'auto',
+              paddingTop: '12px',
+              borderTop: '1px solid #1f1f2e',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            {contactsFormError ? (
+              <p style={{ margin: 0, fontSize: '13px', color: '#f87171' }}>
+                {contactsFormError}
+              </p>
+            ) : null}
+            <input
+              type="text"
+              placeholder="Name"
+              value={newContactName}
+              onChange={(e) => setNewContactName(e.target.value)}
+              autoComplete="name"
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '12px 14px',
+                fontSize: '16px',
+                borderRadius: '10px',
+                border: '1px solid #2a2a38',
+                background: '#12121a',
+                color: '#fff',
+              }}
+            />
+            <input
+              type="tel"
+              placeholder="Phone Number"
+              value={newContactPhone}
+              onChange={(e) => setNewContactPhone(e.target.value)}
+              autoComplete="tel"
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '12px 14px',
+                fontSize: '16px',
+                borderRadius: '10px',
+                border: '1px solid #2a2a38',
+                background: '#12121a',
+                color: '#fff',
+              }}
+            />
+            <button
+              type="submit"
+              style={{
+                padding: '14px 16px',
+                fontSize: '15px',
+                fontWeight: 600,
+                color: '#fff',
+                background: BLUE,
+                border: 'none',
+                borderRadius: '12px',
+                cursor: 'pointer',
+              }}
+            >
+              Add
+            </button>
+          </form>
         </div>
       )}
 
