@@ -516,7 +516,7 @@ export default function App() {
 
     setSosSecondsLeft(COUNTDOWN_SECONDS);
     speakDescription(
-      'Calling 911 in 15 seconds, say cancel or press cancel to stop.',
+      'Calling 9 1 1 in 15 seconds, say cancel or press cancel to stop.',
       { source: 'triggered' },
     );
 
@@ -1338,8 +1338,10 @@ export default function App() {
             type="button"
             onClick={cancelCountdownAndGoActive}
             style={{
-              width: '100%',
+              width: '200px',
               marginTop: 'auto',
+              marginLeft: 'auto',
+              marginRight: 'auto',
               padding: '20px 24px',
               fontSize: '18px',
               fontWeight: 700,
