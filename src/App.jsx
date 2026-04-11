@@ -1292,7 +1292,8 @@ export default function App() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '28px',
-              paddingTop: '6vh',
+              minHeight: 0,
+              padding: '24px 16px',
             }}
           >
             <div
@@ -1332,28 +1333,32 @@ export default function App() {
             >
               {sosSecondsLeft != null ? sosSecondsLeft : COUNTDOWN_SECONDS}
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={cancelCountdownAndGoActive}
-            style={{
-              width: '200px',
-              marginTop: 'auto',
-              marginLeft: 'auto',
-              marginRight: 'auto',
-              padding: '20px 24px',
-              fontSize: '18px',
-              fontWeight: 700,
-              color: '#fff',
-              background: '#4b5563',
-              border: 'none',
-              borderRadius: '14px',
-              cursor: 'pointer',
-            }}
-          >
-            Cancel
-          </button>
+            <button
+              type="button"
+              onClick={cancelCountdownAndGoActive}
+              style={{
+                width: '200px',
+                height: '200px',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 0,
+                fontSize: '20px',
+                fontWeight: 800,
+                color: '#fff',
+                background: '#dc2626',
+                border: 'none',
+                borderRadius: '50%',
+                cursor: 'pointer',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+              }}
+            >
+              CANCEL
+            </button>
+          </div>
         </div>
       )}
 
@@ -1372,9 +1377,10 @@ export default function App() {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              paddingTop: '8vh',
+              justifyContent: 'center',
               gap: '16px',
               minHeight: 0,
+              padding: '24px 16px',
             }}
           >
             <h2
@@ -1404,15 +1410,16 @@ export default function App() {
             </div>
 
             {helpContactsLoading ? (
-              <p style={{ color: '#9ca3af', marginTop: '16px' }}>Loading contacts…</p>
+              <p style={{ color: '#9ca3af', margin: 0 }}>Loading contacts…</p>
             ) : (
               <ul
                 style={{
                   listStyle: 'none',
-                  margin: '16px 0 0',
+                  margin: 0,
                   padding: 0,
                   width: '100%',
                   maxWidth: '360px',
+                  maxHeight: 'min(28vh, 200px)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
@@ -1448,26 +1455,32 @@ export default function App() {
                 ))}
               </ul>
             )}
-          </div>
 
-          <button
-            type="button"
-            onClick={cancelCountdownAndGoActive}
-            style={{
-              width: '100%',
-              marginTop: 'auto',
-              padding: '20px 24px',
-              fontSize: '18px',
-              fontWeight: 700,
-              color: '#fff',
-              background: '#4b5563',
-              border: 'none',
-              borderRadius: '14px',
-              cursor: 'pointer',
-            }}
-          >
-            Cancel
-          </button>
+            <button
+              type="button"
+              onClick={cancelCountdownAndGoActive}
+              style={{
+                width: '200px',
+                height: '200px',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 0,
+                fontSize: '20px',
+                fontWeight: 800,
+                color: '#fff',
+                background: '#dc2626',
+                border: 'none',
+                borderRadius: '50%',
+                cursor: 'pointer',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+              }}
+            >
+              CANCEL
+            </button>
+          </div>
         </div>
       )}
     </>
