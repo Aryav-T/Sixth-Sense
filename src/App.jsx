@@ -283,7 +283,7 @@ export default function App() {
       try {
         const res = await fetch(CONTACTS_API_URL);
         const data = await res.json().catch(() => ({}));
-        if (!cancelled) setContactsList(Array.isArray(data.contacts) ? data.contacts.slice(0, 4) : []);
+        if (!cancelled) setContactsList(Array.isArray(data.contacts) ? data.contacts : []);
       } catch { if (!cancelled) setContactsList([]); }
       finally { if (!cancelled) setContactsLoading(false); }
     })();
@@ -298,7 +298,7 @@ export default function App() {
       try {
         const res = await fetch(CONTACTS_API_URL);
         const data = await res.json().catch(() => ({}));
-        if (!cancelled && Array.isArray(data.contacts)) setHelpContactsList(data.contacts.slice(0, 4));
+        if (!cancelled && Array.isArray(data.contacts)) setHelpContactsList(data.contacts);
       } catch { if (!cancelled) setHelpContactsList([]); }
       finally { if (!cancelled) setHelpContactsLoading(false); }
     })();
@@ -493,43 +493,42 @@ export default function App() {
             <p style={{ color: '#9ca3af', textAlign: 'center', margin: '24px 0' }}>Loading…</p>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, minHeight: 0, overflowY: 'auto', marginBottom: '16px' }}>
-              {contactsList.map((c, index) => (
-                <li key={`${c.name}-${c.phone}-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '12px', background: '#14141f', border: '1px solid #1f1f2e' }}>
+              {contactsList.map((c) => (
+                <li key={c._id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '12px', background: '#14141f', border: '1px solid #1f1f2e' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: '16px', fontWeight: 600, color: '#fff' }}>{c.name}</div>
                     <div style={{ fontSize: '14px', color: '#9ca3af', marginTop: '4px' }}>{c.phone}</div>
                   </div>
                   <button type="button" aria-label={`Delete ${c.name}`} onClick={async () => {
                     try {
-                      const res = await fetch(`${CONTACTS_API_URL}/${index}`, { method: 'DELETE' });
+                      const res = await fetch(`${CONTACTS_API_URL}/${c._id}`, { method: 'DELETE' });
                       const data = await res.json().catch(() => ({}));
-                      if (res.ok && Array.isArray(data.contacts)) setContactsList(data.contacts.slice(0, 4));
+                      if (res.ok && Array.isArray(data.contacts)) setContactsList(data.contacts);
                     } catch { }
                   }} style={{ flexShrink: 0, padding: '8px 12px', fontSize: '13px', fontWeight: 600, color: '#fff', background: '#dc2626', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>Delete</button>
                 </li>
               ))}
             </ul>
           )}
-          <form onSubmit={async (e) => {
-            e.preventDefault();
-            setContactsFormError('');
-            const name = newContactName.trim();
-            const phone = newContactPhone.trim();
-            if (!name || !phone) { setContactsFormError('Name and phone are required.'); return; }
-            try {
-              const res = await fetch(CONTACTS_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone }) });
-              const data = await res.json().catch(() => ({}));
-              if (!res.ok) { setContactsFormError(data.error || 'Could not add contact.'); return; }
-              if (Array.isArray(data.contacts)) setContactsList(data.contacts.slice(0, 4));
-              setNewContactName('');
-              setNewContactPhone('');
-            } catch { setContactsFormError('Network error.'); }
-          }} style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #1f1f2e', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #1f1f2e', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {contactsFormError ? <p style={{ margin: 0, fontSize: '13px', color: '#f87171' }}>{contactsFormError}</p> : null}
             <input type="text" placeholder="Name" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} autoComplete="name" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '1px solid #2a2a38', background: '#12121a', color: '#fff' }} />
-            <input type="tel" placeholder="Phone Number" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '1px solid #2a2a38', background: '#12121a', color: '#fff' }} />
-            <button type="submit" style={{ padding: '14px 16px', fontSize: '15px', fontWeight: 600, color: '#fff', background: BLUE, border: 'none', borderRadius: '12px', cursor: 'pointer' }}>Add</button>
-          </form>
+            <input type="tel" placeholder="Phone (+12345678900)" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '1px solid #2a2a38', background: '#12121a', color: '#fff' }} />
+            <button type="button" onClick={async () => {
+              setContactsFormError('');
+              const name = newContactName.trim();
+              const phone = newContactPhone.trim();
+              if (!name || !phone) { setContactsFormError('Name and phone are required.'); return; }
+              try {
+                const res = await fetch(CONTACTS_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone }) });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) { setContactsFormError(data.error || 'Could not add contact.'); return; }
+                if (Array.isArray(data.contacts)) setContactsList(data.contacts);
+                setNewContactName('');
+                setNewContactPhone('');
+              } catch { setContactsFormError('Network error.'); }
+            }} style={{ padding: '14px 16px', fontSize: '15px', fontWeight: 600, color: '#fff', background: BLUE, border: 'none', borderRadius: '12px', cursor: 'pointer' }}>Add Contact</button>
+          </div>
         </div>
       )}
 
@@ -557,8 +556,8 @@ export default function App() {
               <p style={{ color: '#9ca3af', margin: 0 }}>Loading contacts…</p>
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, width: '100%', maxWidth: '360px', maxHeight: 'min(28vh, 200px)', display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
-                {helpContactsList.map((c, index) => (
-                  <li key={`${c.name}-${c.phone}-${index}`} style={{ padding: '14px 16px', borderRadius: '12px', background: 'rgba(30, 30, 42, 0.85)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#e5e7eb', fontSize: '15px', fontWeight: 600 }}>
+                {helpContactsList.map((c) => (
+                  <li key={c._id} style={{ padding: '14px 16px', borderRadius: '12px', background: 'rgba(30, 30, 42, 0.85)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#e5e7eb', fontSize: '15px', fontWeight: 600 }}>
                     <span style={{ display: 'block', color: '#fff' }}>{c.name}</span>
                     <span style={{ display: 'block', marginTop: '4px', fontSize: '14px', fontWeight: 500, color: '#9ca3af' }}>{c.phone}</span>
                   </li>
