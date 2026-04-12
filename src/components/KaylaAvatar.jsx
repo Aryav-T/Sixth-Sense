@@ -86,7 +86,7 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken, 
           ...videoStyle,
         }}
       />
-      <audio ref={audioRef} autoPlay playsInline controls style={{ display: 'none' }} />
+      <audio ref={audioRef} autoPlay playsInline muted={false} style={{ position: 'fixed', bottom: 0, left: 0, width: '1px', height: '1px', opacity: 0.01 }} />
     </div>
   );
 });
