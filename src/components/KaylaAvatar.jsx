@@ -63,14 +63,12 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }
   return (
     <div
       style={{
-        width: '162px',
-        height: '210px',
-        borderRadius: '81px 81px 22px 22px',
+        width: '100%',
+        height: '100%',
+        borderRadius: '28px 28px 0 0',
         background: 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)',
         border: '3px solid rgba(255,255,255,0.85)',
         overflow: 'hidden',
-        boxShadow:
-          '0 6px 0px rgba(109,40,217,0.25), 0 14px 0px rgba(109,40,217,0.12), 0 32px 48px rgba(109,40,217,0.35)',
         position: 'relative',
       }}
     >

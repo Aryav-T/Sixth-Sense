@@ -430,7 +430,7 @@ export default function App() {
         }
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
+          50% { transform: translateY(-6px); }
         }
         @keyframes blink {
           0%, 100% { opacity: 1; }
@@ -441,123 +441,281 @@ export default function App() {
           100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
         }
         @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(14px); }
+          from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }
         }
         @keyframes eyeBlink {
-          0%, 88%, 100% { transform: scaleY(1); }
-          90%, 94% { transform: scaleY(0.12); }
+          0%, 90%, 100% { transform: scaleY(1); }
+          95% { transform: scaleY(0.1); }
         }
         @keyframes eyeRoam {
-          0%, 100% { transform: translate(0, 0); }
-          25% { transform: translate(3px, -2px); }
-          50% { transform: translate(-3px, 1px); }
-          75% { transform: translate(2px, 2px); }
+          0% { transform: translate(0, 0); }
+          25% { transform: translate(2px, -2px); }
+          50% { transform: translate(0, -3px); }
+          75% { transform: translate(-2px, -2px); }
+          100% { transform: translate(0, 0); }
         }
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
 
-      {screen === 'launch' && (
-        <div style={{ ...shell }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <div style={{ width: '26px', height: '26px', background: PURPLE, borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5"/><circle cx="7" cy="7" r="2" fill="white"/></svg>
-              </div>
-              <span style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>Sixth Sense</span>
+      <div
+        style={
+          screen === 'launch'
+            ? {
+                position: 'fixed',
+                bottom: 0,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: '100%',
+                maxWidth: '420px',
+                height: '50dvh',
+                minHeight: '260px',
+                zIndex: 2,
+                borderRadius: '28px 28px 0 0',
+                overflow: 'hidden',
+                boxSizing: 'border-box',
+              }
+            : screen === 'active'
+              ? {
+                  position: 'fixed',
+                  top: 0,
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: '100%',
+                  maxWidth: '420px',
+                  height: 'min(42dvh, 300px)',
+                  minHeight: '200px',
+                  zIndex: 2,
+                  pointerEvents: 'auto',
+                  overflow: 'hidden',
+                  boxSizing: 'border-box',
+                }
+              : {
+                  position: 'fixed',
+                  width: '1px',
+                  height: '1px',
+                  opacity: 0,
+                  overflow: 'hidden',
+                  pointerEvents: 'none',
+                  zIndex: -1,
+                  bottom: 0,
+                  right: 0,
+                }
+        }
+      >
+        {screen === 'launch' && (
+          <>
+            <div
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                zIndex: 20,
+                background: '#fff',
+                borderRadius: '999px',
+                padding: '5px 12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                boxShadow: '0 4px 14px rgba(109,40,217,.2)',
+                border: '0.5px solid rgba(196,181,255,.5)',
+              }}
+            >
+              <div
+                style={{
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '50%',
+                  background: '#22c55e',
+                  animation: 'blink 1.5s ease-in-out infinite',
+                }}
+              />
+              <span style={{ fontSize: '12px', fontWeight: 700, color: NAVY, letterSpacing: '.3px' }}>Live</span>
             </div>
-            <span style={{ fontSize: '13px', color: '#9d7ef5' }}>Skip</span>
-          </div>
+            <div
+              style={{
+                position: 'absolute',
+                bottom: '80px',
+                left: '16px',
+                zIndex: 20,
+                background: '#fff',
+                borderRadius: '14px',
+                padding: '10px 14px',
+                boxShadow: '0 4px 20px rgba(15,10,46,.12)',
+                border: '0.5px solid rgba(196,181,255,.45)',
+                maxWidth: 'min(220px, 85%)',
+              }}
+            >
+              <div style={{ fontSize: '10px', fontWeight: 600, color: '#9d7ef5', marginBottom: '4px' }}>Kayla says</div>
+              <div style={{ fontSize: '14px', fontWeight: 700, color: NAVY, lineHeight: 1.3 }}>Hi! I'm Kayla 👋</div>
+            </div>
+          </>
+        )}
+        <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+      </div>
 
-          <div style={{ marginTop: '16px', flexShrink: 0, animation: 'fadeUp .5s ease both' }}>
-            <h1 style={{ margin: 0, fontSize: '26px', fontWeight: 700, color: NAVY, lineHeight: 1.2, letterSpacing: '-0.3px' }}>
-              Your AI<br />Seeing<br />Companion
-            </h1>
-            <div style={{ display: 'flex', gap: '5px', marginTop: '-4px' }}>
-              {[0, 1].map((i) => (
-                <div
-                  key={i}
-                  style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '50%',
-                    background: '#fff',
-                    border: '2.5px solid #0f0a2e',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    overflow: 'hidden',
-                    animation: 'eyeBlink 4s ease-in-out infinite',
-                    animationDelay: `${i * 0.1}s`,
-                  }}
-                >
-                  <div
-                    style={{
-                      animation: 'eyeRoam 3s ease-in-out infinite',
-                      animationDelay: `${i * 0.3}s`,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: '16px',
-                        height: '16px',
-                        borderRadius: '50%',
-                        background: '#0f0a2e',
-                        position: 'relative',
-                      }}
-                    />
+      {screen === 'launch' && (
+        <>
+          <div
+            style={{
+              minHeight: '100dvh',
+              boxSizing: 'border-box',
+              paddingBottom: 'calc(50dvh + 88px)',
+              background: BG,
+              color: NAVY,
+              fontFamily: '-apple-system, system-ui, sans-serif',
+              WebkitFontSmoothing: 'antialiased',
+            }}
+          >
+            <div style={{ padding: '0 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '20px', flexShrink: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                  <div style={{ width: '26px', height: '26px', background: PURPLE, borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5"/><circle cx="7" cy="7" r="2" fill="white"/></svg>
+                  </div>
+                  <span style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>Sixth Sense</span>
+                </div>
+                <span style={{ fontSize: '13px', color: '#9d7ef5' }}>Skip</span>
+              </div>
+
+              <div style={{ marginTop: '20px', animation: 'fadeUp .55s ease both' }}>
+                <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+                  <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, color: NAVY, lineHeight: 1.15, letterSpacing: '-0.4px', textAlign: 'left' }}>
+                    Your AI Eyes
+                  </h1>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
+                    {[0, 1].map((i) => (
+                      <div
+                        key={i}
+                        style={{
+                          position: 'relative',
+                          width: '48px',
+                          height: '48px',
+                          flexShrink: 0,
+                          borderRadius: '50%',
+                          overflow: 'hidden',
+                          transformOrigin: 'center center',
+                          animation: 'eyeBlink 4s ease-in-out infinite',
+                          animationDelay: `${i * 0.1}s`,
+                        }}
+                        aria-hidden
+                      >
+                        <svg width="48" height="48" viewBox="0 0 48 48" style={{ display: 'block', position: 'absolute', left: 0, top: 0 }}>
+                          <circle cx="24" cy="24" r="21" fill="#fff" stroke="#0f0a2e" strokeWidth="2.5" />
+                        </svg>
+                        <div
+                          style={{
+                            position: 'absolute',
+                            left: 0,
+                            top: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            animation: 'eyeRoam 3s ease-in-out infinite',
+                            animationDelay: `${i * 0.35}s`,
+                          }}
+                        >
+                          <svg width="18" height="18" viewBox="0 0 18 18" style={{ display: 'block' }}>
+                            <circle cx="9" cy="9" r="9" fill="#0f0a2e" />
+                          </svg>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
-            <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#7c6fa0', lineHeight: 1.5 }}>
-              Real-time vision assistance powered by Kayla
-            </p>
-          </div>
-
-          <div style={{ position: 'relative', margin: '24px auto 0', flexShrink: 0, width: '162px', height: '210px' }}>
-            <div style={{ position: 'absolute', top: '50%', left: '50%', width: '210px', height: '210px', borderRadius: '50%', border: '1.5px solid rgba(139,92,246,0.3)', animation: 'ripple 3s ease-out infinite', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', top: '50%', left: '50%', width: '210px', height: '210px', borderRadius: '50%', border: '1.5px solid rgba(139,92,246,0.3)', animation: 'ripple 3s ease-out infinite .9s', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', top: '50%', left: '50%', width: '210px', height: '210px', borderRadius: '50%', border: '1.5px solid rgba(139,92,246,0.3)', animation: 'ripple 3s ease-out infinite 1.8s', pointerEvents: 'none' }} />
-
-            <div style={{ position: 'relative', zIndex: 5, width: '162px', height: '210px', animation: 'float 4s ease-in-out infinite' }}>
-              <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
-
-              <div style={{ position: 'absolute', top: '12px', right: '-14px', background: '#fff', borderRadius: '20px', padding: '3px 9px', display: 'flex', alignItems: 'center', gap: '4px', boxShadow: '0 4px 14px rgba(109,40,217,.25)', border: '0.5px solid rgba(196,181,255,.5)', zIndex: 20 }}>
-                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e', animation: 'blink 1.5s ease-in-out infinite' }} />
-                <span style={{ fontSize: '11px', fontWeight: 700, color: NAVY, letterSpacing: '.4px' }}>Live</span>
+                <p style={{ margin: '10px 0 0', fontSize: '13px', color: '#7c6fa0', lineHeight: 1.5, textAlign: 'left' }}>
+                  Real-time vision assistance powered by Kayla
+                </p>
+                <div
+                  style={{
+                    marginTop: '16px',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '8px',
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                  }}
+                >
+                  {['Live Vision', 'Voice Commands', 'SOS Alerts'].map((label, i) => (
+                    <span
+                      key={label}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 14px',
+                        borderRadius: '999px',
+                        background: 'rgba(255,255,255,0.82)',
+                        backdropFilter: 'blur(10px)',
+                        WebkitBackdropFilter: 'blur(10px)',
+                        border: '0.5px solid rgba(196,181,255,0.45)',
+                        color: PURPLE,
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        animation: 'float 2s ease-in-out infinite',
+                        animationDelay: `${i * 0.3}s`,
+                      }}
+                    >
+                      <span style={{ color: PURPLE, fontSize: '10px', lineHeight: 1 }} aria-hidden>
+                        ●
+                      </span>
+                      {label}
+                    </span>
+                  ))}
+                </div>
               </div>
-
-              <div style={{ position: 'absolute', bottom: '-14px', left: '-20px', background: 'rgba(255,255,255,.92)', backdropFilter: 'blur(8px)', borderRadius: '14px', padding: '7px 12px', border: '0.5px solid rgba(196,181,255,.5)', boxShadow: '0 4px 16px rgba(109,40,217,.15)', zIndex: 20, whiteSpace: 'nowrap' }}>
-                <div style={{ fontSize: '10px', color: '#9d7ef5' }}>Kayla says</div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: NAVY }}>Hi! I'm Kayla 👋</div>
-              </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '6px', margin: '32px auto 0', flexShrink: 0 }}>
-            <div style={{ width: '22px', height: '4px', borderRadius: '2px', background: NAVY }} />
-            <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
-            <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
-          </div>
-
-          <button
-            type="button"
-            onClick={goActive}
-            style={{ width: '100%', height: '52px', background: NAVY, border: 'none', borderRadius: '16px', color: '#fff', fontSize: '16px', fontWeight: 700, cursor: 'pointer', marginTop: 'auto', boxShadow: '0 8px 24px rgba(15,10,46,.2)', letterSpacing: '.2px' }}
+          <div
+            style={{
+              position: 'fixed',
+              bottom: 0,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: '100%',
+              maxWidth: '420px',
+              zIndex: 4,
+              padding: '0 20px calc(16px + env(safe-area-inset-bottom, 0px))',
+              boxSizing: 'border-box',
+              pointerEvents: 'none',
+            }}
           >
-            Get Started →
-          </button>
-        </div>
+            <div style={{ pointerEvents: 'auto' }}>
+              <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginBottom: '12px' }}>
+                <div style={{ width: '22px', height: '4px', borderRadius: '2px', background: NAVY }} />
+                <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
+                <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
+              </div>
+              <button
+                type="button"
+                onClick={goActive}
+                style={{
+                  width: '100%',
+                  height: '52px',
+                  background: NAVY,
+                  border: 'none',
+                  borderRadius: '16px',
+                  color: '#fff',
+                  fontSize: '16px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 8px 24px rgba(15,10,46,.25)',
+                  letterSpacing: '.2px',
+                }}
+              >
+                Get Started →
+              </button>
+            </div>
+          </div>
+        </>
       )}
 
       {screen === 'active' && (
-        <>
-          <div style={{ position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: '420px', zIndex: 2, pointerEvents: 'auto', display: 'flex', justifyContent: 'center' }}>
-            <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
-          </div>
-          <div style={{ ...shell, position: 'relative' }}>
+        <div style={{ ...shell, position: 'relative' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.65)', border: '0.5px solid rgba(196,181,255,0.5)', borderRadius: '20px', padding: '5px 12px' }}>
                 <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: isPaused ? '#6b7280' : '#22c55e', animation: isPaused ? 'none' : 'blink 1.5s ease-in-out infinite' }} />
@@ -606,7 +764,6 @@ export default function App() {
               <button type="button" onClick={() => setScreen('sos')} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: '#fff', background: NAVY, border: 'none', borderRadius: '14px', cursor: 'pointer' }}>SOS</button>
             </div>
           </div>
-        </>
       )}
 
       {screen === 'contacts' && (
