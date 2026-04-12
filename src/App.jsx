@@ -444,6 +444,16 @@ export default function App() {
           from { opacity: 0; transform: translateY(14px); }
           to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes eyeBlink {
+          0%, 88%, 100% { transform: scaleY(1); }
+          90%, 94% { transform: scaleY(0.12); }
+        }
+        @keyframes eyeRoam {
+          0%, 100% { transform: translate(0, 0); }
+          25% { transform: translate(3px, -2px); }
+          50% { transform: translate(-3px, 1px); }
+          75% { transform: translate(2px, 2px); }
+        }
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
@@ -464,6 +474,43 @@ export default function App() {
             <h1 style={{ margin: 0, fontSize: '26px', fontWeight: 700, color: NAVY, lineHeight: 1.2, letterSpacing: '-0.3px' }}>
               Your AI<br />Seeing<br />Companion
             </h1>
+            <div style={{ display: 'flex', gap: '5px', marginTop: '-4px' }}>
+              {[0, 1].map((i) => (
+                <div
+                  key={i}
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '50%',
+                    background: '#fff',
+                    border: '2.5px solid #0f0a2e',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    overflow: 'hidden',
+                    animation: 'eyeBlink 4s ease-in-out infinite',
+                    animationDelay: `${i * 0.1}s`,
+                  }}
+                >
+                  <div
+                    style={{
+                      animation: 'eyeRoam 3s ease-in-out infinite',
+                      animationDelay: `${i * 0.3}s`,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '16px',
+                        height: '16px',
+                        borderRadius: '50%',
+                        background: '#0f0a2e',
+                        position: 'relative',
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
             <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#7c6fa0', lineHeight: 1.5 }}>
               Real-time vision assistance powered by Kayla
             </p>
