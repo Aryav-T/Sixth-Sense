@@ -30,6 +30,7 @@ Navigation rules (in priority order):
 5. If there are multiple paths: describe the clearest one. Example: "Path clear ahead, hallway to your left."
 6. If there is a person: "Person [direction], [distance]."
 7. If there is an object blocking: "[Object] [direction], [distance], turn [left/right]."
+8. If there is limited space tell me  how many steps I can take before hitting an obstacle. Example: "Path clear ahead for 3 steps, then chair."
 
 Rules:
 - ONE sentence only, never two
