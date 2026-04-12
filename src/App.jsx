@@ -159,7 +159,7 @@ function KaylaAvatarStage({compact = false }) {
           filter: 'blur(10px)',
           animation: 'deckGlow 4s ease-in-out infinite',
           zIndex: 0,
-          pointerEvents: 'none',
+          pointerEvents: screen === 'active' ? 'auto' : 'none',
         }}
       />
       <div
@@ -167,7 +167,7 @@ function KaylaAvatarStage({compact = false }) {
           position: 'absolute',
           left: 0,
           right: 0,
-          top: 0,
+          top: screen === 'active' ? 0 : screen === 'launch' ? '38%' : 0,
           bottom: 0,
           margin: 'auto',
           width: `${z.holo}px`,
@@ -963,38 +963,29 @@ export default function App() {
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
-      <div style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: -1 }}>
-        <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
-      </div>
+        <div style={{
+    position: 'fixed',
+    top: 0,
+    left: '50%',
+    transform: screen === 'launch' ? 'translate(-50%, -50%)' : 'translateX(-50%)',
+  width: (screen === 'active' || screen === 'launch') ? '100%' : '1px',
+    maxWidth: (screen === 'active' || screen === 'launch') ? '420px' : '1px',
+    height: screen === 'active' ? 'min(42dvh, 300px)' : screen === 'launch' ? `${LAUNCH_KAYLA_DIAM}px` : '1px',
+    minHeight: screen === 'active' ? '200px' : '1px',
+    opacity: (screen === 'active' || screen === 'launch') ? 1 : 0,
+    overflow: 'hidden',
+    pointerEvents: (screen === 'active' || screen === 'launch') ? 'auto' : 'none',
+    zIndex: screen === 'active' ? 2 : screen === 'launch' ? 1 : -1,
+    borderRadius: screen === 'active' ? '28px 28px 0 0' : screen === 'launch' ? '50%' : '0',
+    background: screen === 'active' ? 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)' : 'transparent',
+    border: screen === 'active' ? '3px solid rgba(255,255,255,0.85)' : 'none',
+    boxShadow: screen === 'active' ? '0 8px 32px rgba(91,33,182,0.18)' : 'none',
+    padding: screen === 'active' ? '8px' : '0',
+    boxSizing: 'border-box',
+  }}>
+    <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+  </div>
 
-      {screen === 'active' && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '100%',
-            maxWidth: '420px',
-            height: 'min(42dvh, 300px)',
-            minHeight: '200px',
-            zIndex: 2,
-            pointerEvents: 'auto',
-            overflow: 'visible',
-            boxSizing: 'border-box',
-            borderRadius: '28px 28px 0 0',
-            background: 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)',
-            border: '3px solid rgba(255,255,255,0.85)',
-            boxShadow: '0 8px 32px rgba(91,33,182,0.18)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '8px',
-          }}
-        >
-          <KaylaAvatarStage compact />
-        </div>
-      )}
 
       {screen === 'launch' && (
         <div
