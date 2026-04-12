@@ -60,7 +60,7 @@ const LAUNCH_RING_OUTER = Math.round(1.6 * LAUNCH_KAYLA_DIAM);
 const LAUNCH_RING_INNER = Math.round(1.45 * LAUNCH_KAYLA_DIAM);
 const LAUNCH_AVATAR_ZONE_H = LAUNCH_RING_OUTER + 40;
 
-function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false }) {
+function KaylaAvatarStage({compact = false }) {
   const z = compact
     ? {
         minHeight: '100%',
@@ -299,28 +299,7 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
                 : {}),
             }}
           >
-            <KaylaAvatar
-              ref={avatarRef}
-              livekitUrl={livekitUrl}
-              livekitToken={livekitToken}
-              videoStyle={
-                compact
-                  ? {
-                      animation: 'float3dLaunch 5s ease-in-out infinite',
-                      borderRadius: '50%',
-                      transformStyle: 'preserve-3d',
-                      objectFit: 'cover',
-                      objectPosition: 'center center',
-                      filter: 'saturate(1.08) contrast(1.04)',
-                    }
-                  : {
-                      animation: 'float3d 5.5s ease-in-out infinite',
-                      borderRadius: z.innerRadius,
-                      transformStyle: 'preserve-3d',
-                      filter: 'saturate(1.05) contrast(1.03)',
-                    }
-              }
-            />
+            <div style={{ width: '100%', height: '100%', background: 'rgba(124,58,237,0.15)', borderRadius: 'inherit' }} />
           </div>
         </div>
       </div>
@@ -520,37 +499,26 @@ export default function App() {
       const data = await res.json();
       setLivekitUrl(data.livekit_url);
       setLivekitToken(data.livekit_client_token);
-      setTimeout(() => {
-        if (kaylaRef.current) {
-          kaylaRef.current.speak(
-            "Hi! I'm Kayla, your AI seeing companion. Tap Get Started when you're ready.",
-          );
-        }
-      }, 2500);
     } catch (err) {
       console.error('Avatar error:', err);
     }
   }
 
   function stopSpeaking() {
-    isSpeakingGlobal = false;
     setTtsUi({ speaking: false, source: null });
   }
 
-  async function speakDescription(text, { source = 'auto' } = {}) {
-    if (!text || isPausedRef.current) return;
-    if (isSpeakingGlobal) return;
-    isSpeakingGlobal = true;
-    setTtsUi({ speaking: true, source });
-    if (kaylaRef.current) {
-      kaylaRef.current.speak(text);
-    }
-    const duration = Math.max(3000, text.length * 60);
-    setTimeout(() => {
-      isSpeakingGlobal = false;
-      setTtsUi({ speaking: false, source: null });
-    }, duration);
+  function speakDescription(text, { source = 'auto' } = {}) {
+  if (!text) return;
+  if (isPausedRef.current && source !== 'triggered') return;
+  if (kaylaRef.current) {
+    kaylaRef.current.speak(text);
   }
+  setTtsUi({ speaking: true, source });
+  setTimeout(() => {
+    setTtsUi({ speaking: false, source: null });
+  }, Math.max(3000, text.length * 60));
+}
 
   function handleKaylaVoiceCommand(transcript) {
     const t = transcript.toLowerCase();
@@ -747,6 +715,7 @@ export default function App() {
   useEffect(() => {
     if (screen !== 'help') { setHelpSecondsLeft(null); return undefined; }
     setHelpSecondsLeft(COUNTDOWN_SECONDS);
+
     speakDescription('Contacting your emergency contacts in 15 seconds, say cancel or press cancel to stop.', { source: 'triggered' });
     let remaining = COUNTDOWN_SECONDS;
     const intervalId = window.setInterval(() => {
@@ -994,6 +963,9 @@ export default function App() {
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
+      <div style={{ position: 'fixed', width: '1px', height: '1px', opacity: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: -1 }}>
+        <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+      </div>
 
       {screen === 'active' && (
         <div
@@ -1020,25 +992,7 @@ export default function App() {
             padding: '8px',
           }}
         >
-          <KaylaAvatarStage avatarRef={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
-        </div>
-      )}
-
-      {screen !== 'launch' && screen !== 'active' && (
-        <div
-          style={{
-            position: 'fixed',
-            width: '1px',
-            height: '1px',
-            opacity: 0,
-            overflow: 'hidden',
-            pointerEvents: 'none',
-            zIndex: -1,
-            bottom: 0,
-            right: 0,
-          }}
-        >
-          <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+          <KaylaAvatarStage compact />
         </div>
       )}
 
@@ -1179,7 +1133,7 @@ export default function App() {
                   zIndex: 1,
                 }}
               >
-                <KaylaAvatarStage avatarRef={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} compact />
+                <div style={{ width: '100%', height: '100%', background: 'rgba(124,58,237,0.15)', borderRadius: 'inherit' }} />
               </div>
             </div>
 
