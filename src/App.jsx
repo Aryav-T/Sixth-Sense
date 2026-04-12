@@ -817,7 +817,13 @@ export default function App() {
     WebkitFontSmoothing: 'antialiased',
   };
 
-  const goActive = () => { setIsPaused(false); setScreen('active'); };
+  const goActive = () => {
+  // Unlock iOS audio immediately on user tap
+  const silence = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjMyLjEwNAAAAAAAAAAAAAAA//OEAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAEAAABIADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV6urq6urq6urq6urq6urq6urq6urq6urq6v////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAASDs90hvAAAAAAAAAAAAAAAAAAAA//MUZAAAAAGkAAAAAAAAA0gAAAAATEFN//MUZAMAAAGkAAAAAAAAA0gAAAAARTMu//MUZAYAAAGkAAAAAAAAA0gAAAAAN//MUZAkAAAGkAAAAAAAAA0gAAAAA');
+  silence.play().catch(() => {});
+  setIsPaused(false);
+  setScreen('active');
+};
   const cancelCountdownAndGoActive = () => { stopSpeaking(); goActive(); };
 
   return (
