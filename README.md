@@ -1,4 +1,4 @@
-# Sixth Sense 👁️
+# Sixth Sense 
 
 > AI-powered real-time vision assistance for the visually impaired, built at DartHacks 2026.
 
@@ -7,12 +7,12 @@
 Sixth Sense gives visually impaired users a real-time AI narrator for their surroundings. Point your phone camera and Kayla — an AI avatar — describes what she sees and guides you through your environment using natural voice.
 
 **Core features:**
-- 🎙️ **Live vision narration** — Camera captures your surroundings every 15 seconds, Claude AI describes what it sees
-- 🧭 **Navigation guidance** — Kayla tells you what's ahead and which way to turn
-- 🗣️ **Voice commands** — Hands-free control with "Hey Kayla" wake word
-- 🚨 **SOS** — One tap calls 911 with a 15-second countdown
-- 📱 **Emergency contacts** — Instantly SMS your contacts when you need help
-- 👤 **AI Avatar** — Lip-synced avatar powered by HeyGen LiveAvatar
+-  **Live vision narration** — Camera captures your surroundings every 15 seconds, Claude AI describes what it sees
+-  **Navigation guidance** — Kayla tells you what's ahead and which way to turn
+-  **Voice commands** — Hands-free control with "Hey Kayla" wake word
+-  **SOS** — One tap calls 911 with a 15-second countdown
+-  **Emergency contacts** — Instantly SMS your contacts when you need help
+-  **AI Avatar** — Lip-synced avatar powered by HeyGen LiveAvatar
 
 ## Voice commands
 
