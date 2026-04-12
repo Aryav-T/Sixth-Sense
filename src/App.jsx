@@ -671,16 +671,16 @@ export default function App() {
   }, [screen]);
 
   useEffect(() => {
-    if (screen !== 'active' || !autoUpdate || isPaused) {
-      if (intervalRef.current != null) { clearInterval(intervalRef.current); intervalRef.current = null; }
-      return undefined;
-    }
-    let cancelled = false;
-    const tick = () => { if (!cancelled && analyzeFrameRef.current) analyzeFrameRef.current(); };
-    tick();
-    intervalRef.current = window.setInterval(tick, AUTO_UPDATE_INTERVAL_MS);
-    return () => { cancelled = true; if (intervalRef.current != null) { clearInterval(intervalRef.current); intervalRef.current = null; } };
-  }, [screen, autoUpdate, isPaused]);
+  if (screen !== 'active' || isPaused) {
+    if (intervalRef.current != null) { clearInterval(intervalRef.current); intervalRef.current = null; }
+    return undefined;
+  }
+  let cancelled = false;
+  const tick = () => { if (!cancelled && analyzeFrameRef.current) analyzeFrameRef.current({ updateNarration: true, speechSource: 'auto' }); };
+  tick();
+  intervalRef.current = window.setInterval(tick, AUTO_UPDATE_INTERVAL_MS);
+  return () => { cancelled = true; if (intervalRef.current != null) { clearInterval(intervalRef.current); intervalRef.current = null; } };
+}, [screen, isPaused]);
 
   useEffect(() => {
     if (screen !== 'contacts') return undefined;
