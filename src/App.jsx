@@ -1217,7 +1217,7 @@ export default function App() {
 
       {screen === 'active' && (
         <div className="sixth-sense-bg" style={{ ...shell, position: 'relative' }}>
-           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, marginBottom: '12px', paddingTop: 'min(42dvh, 300px)' }}>
+           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.65)', border: '0.5px solid rgba(196,181,255,0.5)', borderRadius: '20px', padding: '5px 12px' }}>
                 <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: isPaused ? '#6b7280' : '#22c55e', animation: isPaused ? 'none' : 'blink 1.5s ease-in-out infinite' }} />
                 <span style={{ fontSize: '12px', fontWeight: 500, color: PURPLE }}>
