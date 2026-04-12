@@ -456,12 +456,12 @@ export default function App() {
           100% { transform: translate(0, 0); }
         }
         @keyframes ringRotate {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to { transform: translate(-50%, -50%) rotate(360deg); }
         }
         @keyframes ringPulse {
-          0%, 100% { opacity: 0.5; transform: scale(1); }
-          50% { opacity: 1; transform: scale(1.05); }
+          0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+          50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
         }
       `}</style>
 
@@ -624,29 +624,27 @@ export default function App() {
               </div>
             </div>
 
-          <div style={{ marginTop: '16px', flexShrink: 0 }}>
+          <div style={{ flexShrink: 0 }}>
             <div
               style={{
                 position: 'relative',
+                width: '100%',
+                height: '320px',
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginTop: '0',
-                height: '380px',
+                marginTop: '8px',
               }}
             >
               <div
                 style={{
                   position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  margin: 'auto',
-                  width: '370px',
-                  height: '370px',
+                  width: '360px',
+                  height: '360px',
                   borderRadius: '50%',
                   border: '1px dashed rgba(139,92,246,0.3)',
+                  top: '50%',
+                  left: '50%',
                   animation: 'ringRotate 14s linear infinite',
                   zIndex: 0,
                   pointerEvents: 'none',
@@ -655,15 +653,12 @@ export default function App() {
               <div
                 style={{
                   position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  margin: 'auto',
-                  width: '305px',
-                  height: '305px',
+                  width: '295px',
+                  height: '295px',
                   borderRadius: '50%',
                   border: '1.5px solid rgba(139,92,246,0.2)',
+                  top: '50%',
+                  left: '50%',
                   animation: 'ringRotate 9s linear infinite reverse',
                   zIndex: 0,
                   pointerEvents: 'none',
@@ -672,15 +667,12 @@ export default function App() {
               <div
                 style={{
                   position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  margin: 'auto',
-                  width: '245px',
-                  height: '245px',
+                  width: '235px',
+                  height: '235px',
                   borderRadius: '50%',
                   background: 'rgba(196,176,255,0.15)',
+                  top: '50%',
+                  left: '50%',
                   animation: 'ringPulse 3s ease-in-out infinite',
                   zIndex: 0,
                   pointerEvents: 'none',
@@ -690,7 +682,7 @@ export default function App() {
                 style={{
                   position: 'relative',
                   width: 'calc(100% - 40px)',
-                  height: '340px',
+                  height: '300px',
                   borderRadius: '28px',
                   overflow: 'hidden',
                   border: '3px solid rgba(255,255,255,0.85)',
@@ -722,7 +714,7 @@ export default function App() {
                 <div
                   style={{
                     position: 'absolute',
-                    bottom: '24px',
+                    bottom: '20px',
                     left: '16px',
                     background: 'white',
                     borderRadius: '16px',
