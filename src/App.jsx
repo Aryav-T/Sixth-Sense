@@ -60,20 +60,22 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: '160px',
+        perspective: '880px',
+        perspectiveOrigin: '50% 40%',
       }}
     >
+      {/* Ground plane / depth deck */}
       <div
         style={{
           position: 'absolute',
-          width: '160px',
-          height: '180px',
-          background: 'linear-gradient(145deg, rgba(196,167,255,0.6), rgba(139,92,246,0.4))',
-          borderRadius: '50% 50% 40% 40%',
-          filter: 'blur(24px)',
-          animation: 'glowPulse 3s ease-in-out infinite',
           left: '50%',
-          top: '50%',
-          transform: 'translate(-50%, -50%)',
+          bottom: '6%',
+          width: '200px',
+          height: '48px',
+          transformStyle: 'preserve-3d',
+          background: 'radial-gradient(ellipse 80% 100% at 50% 50%, rgba(124,58,237,0.45), rgba(91,33,182,0.12) 45%, transparent 72%)',
+          filter: 'blur(10px)',
+          animation: 'deckGlow 4s ease-in-out infinite',
           zIndex: 0,
           pointerEvents: 'none',
         }}
@@ -86,10 +88,44 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
           top: 0,
           bottom: 0,
           margin: 'auto',
-          width: '215px',
-          height: '215px',
+          width: '248px',
+          height: '248px',
           borderRadius: '50%',
-          border: '1px dashed rgba(196,167,255,0.25)',
+          background: 'conic-gradient(from 210deg, transparent 0deg, rgba(167,139,250,0.12) 60deg, transparent 120deg, rgba(196,181,255,0.1) 200deg, transparent 280deg)',
+          animation: 'holoSweep 14s linear infinite',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          width: '180px',
+          height: '200px',
+          background: 'linear-gradient(145deg, rgba(196,167,255,0.75), rgba(91,33,182,0.45), rgba(139,92,246,0.35))',
+          borderRadius: '50% 50% 42% 42%',
+          filter: 'blur(28px)',
+          animation: 'glowPulse 3s ease-in-out infinite',
+          left: '50%',
+          top: '48%',
+          transform: 'translate(-50%, -50%) translateZ(-20px)',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          margin: 'auto',
+          width: '225px',
+          height: '225px',
+          borderRadius: '50%',
+          border: '1px dashed rgba(196,167,255,0.35)',
+          boxShadow: '0 0 24px rgba(124,58,237,0.25), inset 0 0 22px rgba(139,92,246,0.08)',
           animation: 'spin2 18s linear infinite',
           zIndex: 0,
           pointerEvents: 'none',
@@ -103,10 +139,11 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
           top: 0,
           bottom: 0,
           margin: 'auto',
-          width: '195px',
-          height: '195px',
+          width: '200px',
+          height: '200px',
           borderRadius: '50%',
-          border: '1.5px dashed rgba(139,92,246,0.35)',
+          border: '1.5px dashed rgba(139,92,246,0.45)',
+          boxShadow: '0 0 18px rgba(167,139,250,0.3), inset 0 0 16px rgba(124,58,237,0.06)',
           animation: 'spin1 12s linear infinite',
           zIndex: 1,
           pointerEvents: 'none',
@@ -115,14 +152,15 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
         <div
           style={{
             position: 'absolute',
-            top: '-5px',
+            top: '-6px',
             left: '50%',
-            transform: 'translateX(-50%)',
-            width: '10px',
-            height: '10px',
+            marginLeft: '-5.5px',
+            width: '11px',
+            height: '11px',
             borderRadius: '50%',
-            background: '#7c3aed',
-            boxShadow: '0 0 8px rgba(124,58,237,0.8)',
+            background: 'radial-gradient(circle at 30% 30%, #e9d5ff, #7c3aed 55%, #4c1d95)',
+            boxShadow: '0 0 10px rgba(196,167,255,0.95), 0 0 22px rgba(124,58,237,0.85), 0 0 2px rgba(255,255,255,0.9) inset',
+            animation: 'orbpulse 2.2s ease-in-out infinite',
           }}
         />
       </div>
@@ -132,54 +170,117 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
           zIndex: 2,
           width: '100%',
           height: '100%',
-          maxWidth: '220px',
-          maxHeight: '280px',
+          maxWidth: '224px',
+          maxHeight: '286px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          transformStyle: 'preserve-3d',
         }}
       >
-        <KaylaAvatar
-          ref={avatarRef}
-          livekitUrl={livekitUrl}
-          livekitToken={livekitToken}
-          videoStyle={{ animation: 'float3 6s ease-in-out infinite' }}
-        />
+        <div
+          style={{
+            transform: 'translateZ(36px)',
+            transformStyle: 'preserve-3d',
+            borderRadius: '26px',
+            padding: '2px',
+            background: 'linear-gradient(145deg, rgba(255,255,255,0.55), rgba(167,139,250,0.35), rgba(91,33,182,0.5))',
+            boxShadow: `
+              0 1px 0 rgba(255,255,255,0.45) inset,
+              0 -2px 12px rgba(91,33,182,0.35) inset,
+              0 28px 56px -14px rgba(15,10,46,0.55),
+              0 12px 0 -4px rgba(91,33,182,0.25),
+              0 0 48px rgba(124,58,237,0.35)
+            `,
+          }}
+        >
+          <div
+            style={{
+              borderRadius: '24px',
+              overflow: 'hidden',
+              background: 'transparent',
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.2) inset',
+            }}
+          >
+            <KaylaAvatar
+              ref={avatarRef}
+              livekitUrl={livekitUrl}
+              livekitToken={livekitToken}
+              videoStyle={{
+                animation: 'float3d 5.5s ease-in-out infinite',
+                borderRadius: '24px',
+                transformStyle: 'preserve-3d',
+                filter: 'saturate(1.05) contrast(1.03)',
+              }}
+            />
+          </div>
+        </div>
       </div>
       <div
         style={{
           position: 'absolute',
-          bottom: '10px',
-          left: '8px',
+          bottom: '8px',
+          left: '6px',
           zIndex: 3,
-          background: 'rgba(255,255,255,0.88)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          borderRadius: '14px',
-          padding: '10px 14px',
-          boxShadow: '0 8px 24px rgba(109,40,217,0.2)',
-          border: '0.5px solid rgba(196,181,255,0.35)',
+          background: 'linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,240,255,0.78))',
+          backdropFilter: 'blur(14px) saturate(1.2)',
+          WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+          borderRadius: '16px',
+          padding: '11px 15px',
+          boxShadow: '0 4px 0 rgba(196,181,255,0.35), 0 12px 32px rgba(109,40,217,0.22), 0 0 0 1px rgba(255,255,255,0.5) inset',
+          border: '1px solid rgba(196,181,255,0.45)',
           animation: 'tagFloat 4s ease-in-out infinite',
-          maxWidth: 'min(200px, 55%)',
+          maxWidth: 'min(210px, 56%)',
         }}
       >
-        <div style={{ fontSize: '10px', fontWeight: 700, color: '#7c3aed', letterSpacing: '0.06em' }}>KAYLA SAYS</div>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: NAVY, marginTop: '4px' }}>Hi! I am Kayla</div>
+        <div
+          style={{
+            fontSize: '10px',
+            fontWeight: 800,
+            color: '#6d28d9',
+            letterSpacing: '0.12em',
+            textShadow: '0 0 20px rgba(167,139,250,0.5)',
+          }}
+        >
+          KAYLA SAYS
+        </div>
+        <div
+          style={{
+            fontSize: '14px',
+            fontWeight: 700,
+            color: NAVY,
+            marginTop: '5px',
+            textShadow: '0 1px 0 rgba(255,255,255,0.8)',
+          }}
+        >
+          Hi! I am Kayla
+        </div>
       </div>
       <div
         style={{
           position: 'absolute',
-          top: '8px',
-          right: '8px',
+          top: '6px',
+          right: '6px',
           zIndex: 3,
-          background: 'linear-gradient(135deg, rgba(91,33,182,0.9), rgba(124,58,237,0.85))',
-          borderRadius: '12px',
-          padding: '8px 12px',
+          background: 'linear-gradient(145deg, rgba(124,58,237,0.95), rgba(91,33,182,0.92), rgba(76,29,149,0.9))',
+          borderRadius: '14px',
+          padding: '9px 14px',
           animation: 'tagFloat2 5s ease-in-out infinite',
-          boxShadow: '0 4px 16px rgba(91,33,182,0.35)',
+          boxShadow: '0 0 0 1px rgba(255,255,255,0.22) inset, 0 6px 0 rgba(49,27,94,0.5), 0 16px 36px rgba(91,33,182,0.45), 0 0 28px rgba(167,139,250,0.35)',
+          border: '1px solid rgba(196,167,255,0.35)',
         }}
       >
-        <span style={{ fontSize: '12px', fontWeight: 700, color: '#fdfcff' }}>AI Vision</span>
+        <span
+          style={{
+            fontSize: '11px',
+            fontWeight: 800,
+            color: '#f5f3ff',
+            letterSpacing: '0.14em',
+            textShadow: '0 0 12px rgba(255,255,255,0.35)',
+          }}
+        >
+          AI VISION
+        </span>
       </div>
     </div>
   );
@@ -610,6 +711,19 @@ export default function App() {
         @keyframes float3 {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-6px); }
+        }
+        @keyframes float3d {
+          0%, 100% { transform: translateY(0px) translateZ(0px) rotateX(1deg) scale(1); }
+          50% { transform: translateY(-10px) translateZ(12px) rotateX(-2deg) scale(1.02); }
+        }
+        @keyframes holoSweep {
+          0% { transform: rotate(0deg) scale(1); opacity: 0.35; }
+          50% { opacity: 0.65; }
+          100% { transform: rotate(360deg) scale(1.05); opacity: 0.35; }
+        }
+        @keyframes deckGlow {
+          0%, 100% { opacity: 0.22; transform: translateX(-50%) rotateX(78deg) scaleX(1); }
+          50% { opacity: 0.48; transform: translateX(-50%) rotateX(78deg) scaleX(1.1); }
         }
         @keyframes wave {
           0%, 100% { height: 6px; }

@@ -69,6 +69,7 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken, 
         position: 'relative',
         borderRadius: '0',
         background: 'transparent',
+        transformStyle: 'preserve-3d',
       }}
     >
       <video
