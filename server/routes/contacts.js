@@ -39,11 +39,11 @@ router.post('/alert', (req, res) => {
   const { location } = req.body
   console.log('SOS ALERT triggered. Location:', location)
   console.log('Alerting contacts:', contacts)
-  res.json({ 
-    success: true, 
+  res.json({
+    success: true,
     message: 'Emergency contacts alerted',
     contacted: contacts
   })
 })
 
-module.exports = router 
+module.exports = router
