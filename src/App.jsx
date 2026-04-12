@@ -1309,7 +1309,7 @@ export default function App() {
               setNewContactName('');
               setNewContactPhone('');
             } catch { setContactsFormError('Network error.'); }
-          }} style={{ marginTop: '16px', paddingTop: '12px', paddingBottom: '24px', borderTop: '0.5px solid rgba(196,181,255,0.4)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          }} style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '0.5px solid rgba(196,181,255,0.4)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {contactsFormError ? <p style={{ margin: 0, fontSize: '13px', color: '#f87171' }}>{contactsFormError}</p> : null}
             <input type="text" placeholder="Name" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} autoComplete="name" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
             <input type="tel" placeholder="Phone Number" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
