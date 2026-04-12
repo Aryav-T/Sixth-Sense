@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import KaylaAvatar from './components/KaylaAvatar';
 
-const BG = '#0a0a0f';
-const BLUE = '#4a9eff';
+const BG = 'linear-gradient(165deg, #f5f0ff 0%, #e8deff 32%, #d8c9fc 58%, #c9b8f5 82%, #bfb0ef 100%)';
+const PURPLE = '#5b21b6';
+const NAVY = '#0f0a2e';
+const ASK_TEXT = '#4c1d95';
 const ANALYZE_URL = 'http://localhost:3001/analyze';
 const CONTACTS_API_URL = 'http://localhost:3001/contacts';
 const CONTACTS_ALERT_URL = 'http://localhost:3001/contacts/alert';
@@ -45,6 +47,415 @@ function isCloseProximityDescription(text) {
 
 function shouldApplyNarration(opts, isPaused) {
   return opts.updateNarration === true || !isPaused;
+}
+
+/** Launch hero: circular frame; ring diameters 1.45× and 1.6× avatar diameter. */
+const LAUNCH_KAYLA_DIAM = 220;
+const LAUNCH_KAYLA_OUTER_W = LAUNCH_KAYLA_DIAM;
+const LAUNCH_KAYLA_OUTER_H = LAUNCH_KAYLA_DIAM;
+const LAUNCH_KAYLA_OUTER_RADIUS = '50%';
+const LAUNCH_KAYLA_INNER_RADIUS = '50%';
+const LAUNCH_KAYLA_PAD = 3;
+const LAUNCH_RING_OUTER = Math.round(1.6 * LAUNCH_KAYLA_DIAM);
+const LAUNCH_RING_INNER = Math.round(1.45 * LAUNCH_KAYLA_DIAM);
+const LAUNCH_AVATAR_ZONE_H = LAUNCH_RING_OUTER + 40;
+
+function KaylaAvatarStage({compact = false }) {
+  const z = compact
+    ? {
+        minHeight: '100%',
+        perspective: '800px',
+        deckW: Math.round(0.95 * LAUNCH_KAYLA_DIAM),
+        deckH: 36,
+        deckBottom: '4%',
+        holo: Math.min(400, Math.round(LAUNCH_RING_OUTER * 1.05)),
+        glowW: Math.round(0.88 * LAUNCH_KAYLA_DIAM),
+        glowH: Math.round(0.88 * LAUNCH_KAYLA_DIAM),
+        glowBg: 'linear-gradient(145deg, rgba(210,195,255,0.55), rgba(167,139,250,0.22))',
+        ringOuter: LAUNCH_RING_OUTER,
+        ringOuterBorder: '1px dashed rgba(196,167,255,0.32)',
+        ringInner: LAUNCH_RING_INNER,
+        ringInnerBorder: '1.5px dashed rgba(139,92,246,0.38)',
+        orbTop: '-7px',
+        orbSize: 12,
+        orbML: '-6px',
+        frameMaxW: LAUNCH_KAYLA_DIAM - LAUNCH_KAYLA_PAD * 2,
+        frameMaxH: LAUNCH_KAYLA_DIAM - LAUNCH_KAYLA_PAD * 2,
+        translateZ: 27,
+        outerRadius: LAUNCH_KAYLA_OUTER_RADIUS,
+        pad: LAUNCH_KAYLA_PAD,
+        frameBg: 'linear-gradient(160deg, rgba(255,255,255,0.98), rgba(245,238,255,0.9), rgba(230,216,255,0.82))',
+        frameShadow:
+          '0 2px 0 rgba(255,255,255,0.75) inset, 0 10px 28px -12px rgba(15,10,46,0.2), 0 0 0 0.5px rgba(124,58,237,0.35)',
+        innerRadius: LAUNCH_KAYLA_INNER_RADIUS,
+        tagBottom: { bottom: '6px', left: '4px', padding: '8px 12px', maxW: 'min(220px, 88vw)', br: 13 },
+        tagBodyFs: 13,
+        tagTitleFs: 10,
+        tagTop: { top: '6px', right: '4px', padding: '7px 12px', br: 13 },
+        tagTopFs: 11,
+      }
+    : {
+        minHeight: '160px',
+        perspective: '880px',
+        deckW: 200,
+        deckH: 48,
+        deckBottom: '6%',
+        holo: 248,
+        glowW: 180,
+        glowH: 200,
+        glowBg: 'linear-gradient(145deg, rgba(196,167,255,0.75), rgba(91,33,182,0.45), rgba(139,92,246,0.35))',
+        ringOuter: 225,
+        ringOuterBorder: '1px dashed rgba(196,167,255,0.35)',
+        ringInner: 200,
+        ringInnerBorder: '1.5px dashed rgba(139,92,246,0.45)',
+        orbTop: '-6px',
+        orbSize: 11,
+        orbML: '-5.5px',
+        frameMaxW: 224,
+        frameMaxH: 286,
+        translateZ: 36,
+        outerRadius: '26px',
+        pad: 2,
+        frameBg: 'linear-gradient(145deg, rgba(255,255,255,0.55), rgba(167,139,250,0.35), rgba(91,33,182,0.5))',
+        frameShadow: `
+              0 1px 0 rgba(255,255,255,0.45) inset,
+              0 -2px 12px rgba(91,33,182,0.35) inset,
+              0 28px 56px -14px rgba(15,10,46,0.55),
+              0 12px 0 -4px rgba(91,33,182,0.25),
+              0 0 48px rgba(124,58,237,0.35)
+            `,
+        innerRadius: '24px',
+        tagBottom: { bottom: '8px', left: '6px', padding: '11px 15px', maxW: 'min(210px, 56%)', br: 16 },
+        tagBodyFs: 14,
+        tagTitleFs: 10,
+        tagTop: { top: '6px', right: '6px', padding: '9px 14px', br: 14 },
+        tagTopFs: 11,
+      };
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: z.minHeight,
+        perspective: z.perspective,
+        perspectiveOrigin: '50% 40%',
+      }}
+    >
+      {/* Ground plane / depth deck */}
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          bottom: z.deckBottom,
+          width: `${z.deckW}px`,
+          height: `${z.deckH}px`,
+          transformStyle: 'preserve-3d',
+          background: 'radial-gradient(ellipse 80% 100% at 50% 50%, rgba(124,58,237,0.45), rgba(91,33,182,0.12) 45%, transparent 72%)',
+          filter: 'blur(10px)',
+          animation: 'deckGlow 4s ease-in-out infinite',
+          zIndex: 0,
+          pointerEvents: screen === 'active' ? 'auto' : 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: screen === 'active' ? 0 : screen === 'launch' ? '38%' : 0,
+          bottom: 0,
+          margin: 'auto',
+          width: `${z.holo}px`,
+          height: `${z.holo}px`,
+          borderRadius: '50%',
+          background: 'conic-gradient(from 210deg, transparent 0deg, rgba(167,139,250,0.12) 60deg, transparent 120deg, rgba(196,181,255,0.1) 200deg, transparent 280deg)',
+          animation: 'holoSweep 14s linear infinite',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          width: `${z.glowW}px`,
+          height: `${z.glowH}px`,
+          background: z.glowBg,
+          borderRadius: '50% 50% 42% 42%',
+          filter: 'blur(28px)',
+          animation: 'glowPulse 3s ease-in-out infinite',
+          left: '50%',
+          top: '48%',
+          transform: 'translate(-50%, -50%) translateZ(-20px)',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          margin: 'auto',
+          width: `${z.ringOuter}px`,
+          height: `${z.ringOuter}px`,
+          borderRadius: '50%',
+          border: z.ringOuterBorder,
+          boxShadow: '0 0 24px rgba(124,58,237,0.25), inset 0 0 22px rgba(139,92,246,0.08)',
+          animation: 'spin2 18s linear infinite',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          margin: 'auto',
+          width: `${z.ringInner}px`,
+          height: `${z.ringInner}px`,
+          borderRadius: '50%',
+          border: z.ringInnerBorder,
+          boxShadow: '0 0 18px rgba(167,139,250,0.3), inset 0 0 16px rgba(124,58,237,0.06)',
+          animation: 'spin1 12s linear infinite',
+          zIndex: 1,
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            top: z.orbTop,
+            left: '50%',
+            marginLeft: z.orbML,
+            width: `${z.orbSize}px`,
+            height: `${z.orbSize}px`,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle at 30% 30%, #e9d5ff, #7c3aed 55%, #4c1d95)',
+            boxShadow: '0 0 10px rgba(196,167,255,0.95), 0 0 22px rgba(124,58,237,0.85), 0 0 2px rgba(255,255,255,0.9) inset',
+            animation: 'orbpulse 2.2s ease-in-out infinite',
+          }}
+        />
+      </div>
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          width: '100%',
+          height: '100%',
+          maxWidth: `${z.frameMaxW + z.pad * 2}px`,
+          maxHeight: `${z.frameMaxH + z.pad * 2}px`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transformStyle: 'preserve-3d',
+          ...(compact
+            ? {
+                width: `${z.frameMaxW + z.pad * 2}px`,
+                height: `${z.frameMaxH + z.pad * 2}px`,
+                flexShrink: 0,
+              }
+            : {}),
+        }}
+      >
+        <div
+          style={{
+            transform: `translateZ(${z.translateZ}px)`,
+            transformStyle: 'preserve-3d',
+            borderRadius: z.outerRadius,
+            padding: `${z.pad}px`,
+            background: z.frameBg,
+            boxShadow: z.frameShadow,
+            boxSizing: 'border-box',
+            ...(compact
+              ? {
+                  width: `${z.frameMaxW + z.pad * 2}px`,
+                  height: `${z.frameMaxH + z.pad * 2}px`,
+                  flexShrink: 0,
+                }
+              : {}),
+          }}
+        >
+          <div
+            style={{
+              borderRadius: z.innerRadius,
+              overflow: 'hidden',
+              background: 'transparent',
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.25) inset',
+              ...(compact
+                ? {
+                    width: `${z.frameMaxW}px`,
+                    height: `${z.frameMaxH}px`,
+                  }
+                : {}),
+            }}
+          >
+            <div style={{ width: '100%', height: '100%', background: 'rgba(124,58,237,0.15)', borderRadius: 'inherit' }} />
+          </div>
+        </div>
+      </div>
+      {compact ? (
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '-4px',
+              left: '50%',
+              transform: 'translateX(-178%)',
+              zIndex: 3,
+            }}
+          >
+            <div
+              style={{
+                background: 'linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,240,255,0.78))',
+                backdropFilter: 'blur(14px) saturate(1.2)',
+                WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+                borderRadius: `${z.tagBottom.br}px`,
+                padding: z.tagBottom.padding,
+                boxShadow: '0 4px 0 rgba(196,181,255,0.35), 0 12px 32px rgba(109,40,217,0.22), 0 0 0 1px rgba(255,255,255,0.5) inset',
+                border: '1px solid rgba(196,181,255,0.45)',
+                animation: 'tagFloat 4s ease-in-out infinite',
+                maxWidth: z.tagBottom.maxW,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: `${z.tagTitleFs}px`,
+                  fontWeight: 800,
+                  color: '#6d28d9',
+                  letterSpacing: '0.12em',
+                  textShadow: '0 0 20px rgba(167,139,250,0.5)',
+                }}
+              >
+                KAYLA SAYS
+              </div>
+              <div
+                style={{
+                  fontSize: `${z.tagBodyFs}px`,
+                  fontWeight: 700,
+                  color: NAVY,
+                  marginTop: '3px',
+                  textShadow: '0 1px 0 rgba(255,255,255,0.8)',
+                }}
+              >
+                Hi! I am Kayla
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              position: 'absolute',
+              top: '28px',
+              right: '50%',
+              transform: 'translateX(188%)',
+              zIndex: 3,
+            }}
+          >
+            <div
+              style={{
+                background: 'linear-gradient(145deg, rgba(124,58,237,0.95), rgba(91,33,182,0.92), rgba(76,29,149,0.9))',
+                borderRadius: `${z.tagTop.br}px`,
+                padding: z.tagTop.padding,
+                animation: 'tagFloat2 5s ease-in-out infinite',
+                boxShadow: '0 0 0 1px rgba(255,255,255,0.22) inset, 0 6px 0 rgba(49,27,94,0.5), 0 16px 36px rgba(91,33,182,0.45), 0 0 28px rgba(167,139,250,0.35)',
+                border: '1px solid rgba(196,167,255,0.35)',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: `${z.tagTopFs}px`,
+                  fontWeight: 800,
+                  color: '#f5f3ff',
+                  letterSpacing: '0.14em',
+                  textShadow: '0 0 12px rgba(255,255,255,0.35)',
+                }}
+              >
+                Ai powered
+              </span>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: z.tagBottom.bottom,
+              left: z.tagBottom.left,
+              zIndex: 3,
+              background: 'linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,240,255,0.78))',
+              backdropFilter: 'blur(14px) saturate(1.2)',
+              WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+              borderRadius: `${z.tagBottom.br}px`,
+              padding: z.tagBottom.padding,
+              boxShadow: '0 4px 0 rgba(196,181,255,0.35), 0 12px 32px rgba(109,40,217,0.22), 0 0 0 1px rgba(255,255,255,0.5) inset',
+              border: '1px solid rgba(196,181,255,0.45)',
+              animation: 'tagFloat 4s ease-in-out infinite',
+              maxWidth: z.tagBottom.maxW,
+            }}
+          >
+            <div
+              style={{
+                fontSize: `${z.tagTitleFs}px`,
+                fontWeight: 800,
+                color: '#6d28d9',
+                letterSpacing: '0.12em',
+                textShadow: '0 0 20px rgba(167,139,250,0.5)',
+              }}
+            >
+              KAYLA SAYS
+            </div>
+            <div
+              style={{
+                fontSize: `${z.tagBodyFs}px`,
+                fontWeight: 700,
+                color: NAVY,
+                marginTop: '5px',
+                textShadow: '0 1px 0 rgba(255,255,255,0.8)',
+              }}
+            >
+              Hi! I am Kayla
+            </div>
+          </div>
+          <div
+            style={{
+              position: 'absolute',
+              top: z.tagTop.top,
+              right: z.tagTop.right,
+              zIndex: 3,
+              background: 'linear-gradient(145deg, rgba(124,58,237,0.95), rgba(91,33,182,0.92), rgba(76,29,149,0.9))',
+              borderRadius: `${z.tagTop.br}px`,
+              padding: z.tagTop.padding,
+              animation: 'tagFloat2 5s ease-in-out infinite',
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.22) inset, 0 6px 0 rgba(49,27,94,0.5), 0 16px 36px rgba(91,33,182,0.45), 0 0 28px rgba(167,139,250,0.35)',
+              border: '1px solid rgba(196,167,255,0.35)',
+            }}
+          >
+            <span
+              style={{
+                fontSize: `${z.tagTopFs}px`,
+                fontWeight: 800,
+                color: '#f5f3ff',
+                letterSpacing: '0.14em',
+                textShadow: '0 0 12px rgba(255,255,255,0.35)',
+              }}
+            >
+              Ai powered
+            </span>
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 export default function App() {
@@ -94,24 +505,20 @@ export default function App() {
   }
 
   function stopSpeaking() {
-    isSpeakingGlobal = false;
     setTtsUi({ speaking: false, source: null });
   }
 
-  async function speakDescription(text, { source = 'auto' } = {}) {
-    if (!text || isPausedRef.current) return;
-    if (isSpeakingGlobal) return;
-    isSpeakingGlobal = true;
-    setTtsUi({ speaking: true, source });
-    if (kaylaRef.current) {
-      kaylaRef.current.speak(text);
-    }
-    const duration = Math.max(3000, text.length * 60);
-    setTimeout(() => {
-      isSpeakingGlobal = false;
-      setTtsUi({ speaking: false, source: null });
-    }, duration);
+  function speakDescription(text, { source = 'auto' } = {}) {
+  if (!text) return;
+  if (isPausedRef.current && source !== 'triggered') return;
+  if (kaylaRef.current) {
+    kaylaRef.current.speak(text);
   }
+  setTtsUi({ speaking: true, source });
+  setTimeout(() => {
+    setTtsUi({ speaking: false, source: null });
+  }, Math.max(3000, text.length * 60));
+}
 
   function handleKaylaVoiceCommand(transcript) {
     const t = transcript.toLowerCase();
@@ -308,6 +715,7 @@ export default function App() {
   useEffect(() => {
     if (screen !== 'help') { setHelpSecondsLeft(null); return undefined; }
     setHelpSecondsLeft(COUNTDOWN_SECONDS);
+
     speakDescription('Contacting your emergency contacts in 15 seconds, say cancel or press cancel to stop.', { source: 'triggered' });
     let remaining = COUNTDOWN_SECONDS;
     const intervalId = window.setInterval(() => {
@@ -398,10 +806,14 @@ export default function App() {
   };
 
   const shell = {
-    minHeight: '100dvh', background: BG, color: '#fff',
-    boxSizing: 'border-box', padding: '20px 16px 24px',
-    display: 'flex', flexDirection: 'column',
-    fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif',
+    minHeight: '100dvh',
+    background: BG,
+    color: NAVY,
+    boxSizing: 'border-box',
+    padding: '20px 20px 28px',
+    display: 'flex',
+    flexDirection: 'column',
+    fontFamily: '-apple-system, system-ui, sans-serif',
     WebkitFontSmoothing: 'antialiased',
   };
 
@@ -412,92 +824,467 @@ export default function App() {
     <>
       <style>{`
         @keyframes sixthSenseSosPulse {
-          0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.55)); }
-          50% { transform: scale(1.08); filter: drop-shadow(0 0 32px rgba(239, 68, 68, 0.95)); }
+          0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(239,68,68,0.55)); }
+          50% { transform: scale(1.08); filter: drop-shadow(0 0 32px rgba(239,68,68,0.95)); }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.3; }
+        }
+        @keyframes ripple {
+          0% { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+          100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+        }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes eyeBlink {
+          0%, 90%, 100% { transform: scaleY(1); }
+          95% { transform: scaleY(0.1); }
+        }
+        @keyframes eyeRoam {
+          0% { transform: translate(0, 0); }
+          25% { transform: translate(2px, -2px); }
+          50% { transform: translate(0, -3px); }
+          75% { transform: translate(-2px, -2px); }
+          100% { transform: translate(0, 0); }
+        }
+        @keyframes ringRotate {
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        @keyframes ringPulse {
+          0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+          50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+        }
+        @keyframes spin1 {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes spin2 {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(-360deg); }
+        }
+        @keyframes float3 {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes float3d {
+          0%, 100% { transform: translateY(0px) translateZ(0px) rotateX(1deg) scale(1); }
+          50% { transform: translateY(-10px) translateZ(12px) rotateX(-2deg) scale(1.02); }
+        }
+        @keyframes float3dLaunch {
+          0%, 100% { transform: translateY(0px) translateZ(0px) rotateX(2deg) scale(1); }
+          50% { transform: translateY(-20px) translateZ(25px) rotateX(-4.5deg) scale(1.07); }
+        }
+        @keyframes holoSweep {
+          0% { transform: rotate(0deg) scale(1); opacity: 0.35; }
+          50% { opacity: 0.65; }
+          100% { transform: rotate(360deg) scale(1.05); opacity: 0.35; }
+        }
+        @keyframes deckGlow {
+          0%, 100% { opacity: 0.22; transform: translateX(-50%) rotateX(78deg) scaleX(1); }
+          50% { opacity: 0.48; transform: translateX(-50%) rotateX(78deg) scaleX(1.1); }
+        }
+        @keyframes wave {
+          0%, 100% { height: 6px; }
+          25% { height: 14px; }
+          50% { height: 10px; }
+          75% { height: 18px; }
+        }
+        @keyframes wave2 {
+          0%, 100% { height: 10px; }
+          25% { height: 6px; }
+          50% { height: 16px; }
+          75% { height: 8px; }
+        }
+        @keyframes wave3 {
+          0%, 100% { height: 14px; }
+          25% { height: 8px; }
+          50% { height: 6px; }
+          75% { height: 12px; }
+        }
+        @keyframes orbpulse {
+          0%, 100% { opacity: 0.45; transform: scale(1); }
+          50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        @keyframes glowPulse {
+          0%, 100% { opacity: 0.3; }
+          50% { opacity: 0.6; }
+        }
+        @keyframes tagFloat {
+          0%, 100% { transform: translateY(0px) rotate(-2deg); }
+          50% { transform: translateY(-5px) rotate(-2deg); }
+        }
+        @keyframes tagFloat2 {
+          0%, 100% { transform: translateY(0px) rotate(2deg); }
+          50% { transform: translateY(-7px) rotate(2deg); }
+        }
+        .sixth-sense-bg {
+          position: relative;
+          overflow: hidden;
+        }
+        .sixth-sense-bg::before {
+          content: '';
+          position: absolute;
+          top: -80px;
+          left: -80px;
+          width: 280px;
+          height: 280px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(167,139,250,0.48), rgba(196,167,255,0.2) 45%, transparent 72%);
+          pointer-events: none;
+          z-index: 0;
+        }
+        .sixth-sense-bg::after {
+          content: '';
+          position: absolute;
+          bottom: -60px;
+          right: -60px;
+          width: 240px;
+          height: 240px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(139,92,246,0.22), rgba(255,200,230,0.18) 50%, transparent 70%);
+          pointer-events: none;
+          z-index: 0;
+        }
+        .sixth-sense-bg > * {
+          position: relative;
+          z-index: 1;
+        }
+        .sixth-sense-bg.sixth-sense-bg--launch {
+          overflow: visible;
         }
       `}</style>
 
-      <div style={{ position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: '420px', zIndex: screen === 'active' ? 1 : -1, opacity: screen === 'active' ? 1 : 0, pointerEvents: screen === 'active' ? 'auto' : 'none' }}>
-        <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
-      </div>
-
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
+        <div style={{
+    position: 'fixed',
+    top: 0,
+    left: '50%',
+    transform: screen === 'launch' ? 'translate(-50%, -50%)' : 'translateX(-50%)',
+  width: (screen === 'active' || screen === 'launch') ? '100%' : '1px',
+    maxWidth: (screen === 'active' || screen === 'launch') ? '420px' : '1px',
+    height: screen === 'active' ? 'min(42dvh, 300px)' : screen === 'launch' ? `${LAUNCH_KAYLA_DIAM}px` : '1px',
+    minHeight: screen === 'active' ? '200px' : '1px',
+    opacity: (screen === 'active' || screen === 'launch') ? 1 : 0,
+    overflow: 'hidden',
+    pointerEvents: (screen === 'active' || screen === 'launch') ? 'auto' : 'none',
+    zIndex: screen === 'active' ? 2 : screen === 'launch' ? 1 : -1,
+    borderRadius: screen === 'active' ? '28px 28px 0 0' : screen === 'launch' ? '50%' : '0',
+    background: screen === 'active' ? 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)' : 'transparent',
+    border: screen === 'active' ? '3px solid rgba(255,255,255,0.85)' : 'none',
+    boxShadow: screen === 'active' ? '0 8px 32px rgba(91,33,182,0.18)' : 'none',
+    padding: screen === 'active' ? '8px' : '0',
+    boxSizing: 'border-box',
+  }}>
+    <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+  </div>
+
 
       {screen === 'launch' && (
-        <div style={shell}>
-          <header style={{ textAlign: 'center', marginTop: '8vh' }}>
-            <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, color: '#fff', letterSpacing: '-0.02em' }}>Sixth Sense</h1>
-            <p style={{ margin: '10px 0 0', fontSize: '15px', color: '#9ca3af' }}>Your AI seeing companion</p>
-          </header>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
-            <div role="img" aria-label="Avatar placeholder" style={{ width: 'min(56vw, 220px)', height: 'min(56vw, 220px)', borderRadius: '50%', border: `3px solid ${BLUE}`, background: '#12121a' }} />
+        <div
+          className="sixth-sense-bg sixth-sense-bg--launch"
+          style={{
+            minHeight: '100dvh',
+            boxSizing: 'border-box',
+            background: BG,
+            color: NAVY,
+            fontFamily: '-apple-system, system-ui, sans-serif',
+            WebkitFontSmoothing: 'antialiased',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '420px',
+              padding: '0 20px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingTop: '14px',
+                flexShrink: 0,
+                width: '100%',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ width: '30px', height: '30px', background: PURPLE, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="16" height="16" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5"/><circle cx="7" cy="7" r="2" fill="white"/></svg>
+                </div>
+                <span style={{ fontSize: '17px', fontWeight: 600, color: NAVY }}>Sixth Sense</span>
+              </div>
+              <span style={{ fontSize: '15px', fontWeight: 600, color: '#9d7ef5' }}>Skip</span>
+            </div>
+
+            <div style={{ marginTop: '12px', animation: 'fadeUp .55s ease both', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <h1
+                style={{
+                  margin: 0,
+                  fontSize: 'clamp(26px, 7vw, 34px)',
+                  fontWeight: 800,
+                  color: NAVY,
+                  lineHeight: 1.12,
+                  letterSpacing: '-0.5px',
+                  textAlign: 'center',
+                }}
+              >
+                See the World Through Kayla
+              </h1>
+              <p style={{ margin: '8px 0 0', fontSize: '14px', color: '#6b7280', lineHeight: 1.5, textAlign: 'center', fontWeight: 500, maxWidth: '340px' }}>
+                Real-time vision assistance powered by Kayla
+              </p>
+              <div
+                style={{
+                  marginTop: '10px',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                {['Live Vision', 'Voice Commands', 'SOS Alerts'].map((label, i) => (
+                  <span
+                    key={label}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '7px 15px',
+                      borderRadius: '999px',
+                      background: 'rgba(255,255,255,0.88)',
+                      backdropFilter: 'blur(12px)',
+                      WebkitBackdropFilter: 'blur(12px)',
+                      border: '0.5px solid rgba(124,58,237,0.45)',
+                      color: PURPLE,
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      animation: 'float 2s ease-in-out infinite',
+                      animationDelay: `${i * 0.3}s`,
+                    }}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
-          <button type="button" onClick={goActive} style={{ width: '100%', padding: '22px 20px', fontSize: '22px', fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: BLUE, border: 'none', borderRadius: '14px', cursor: 'pointer', boxShadow: '0 8px 24px rgba(74, 158, 255, 0.35)' }}>
-            START
-          </button>
+
+          <div
+            style={{
+              flex: 1,
+              width: '100%',
+              maxWidth: '420px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 0,
+              gap: '4px',
+            }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: `${LAUNCH_AVATAR_ZONE_H}px`,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: 0,
+                transform: 'translateY(-20px)',
+                overflow: 'visible',
+              }}
+            >
+              <div
+                style={{
+                  position: 'relative',
+                  width: `${LAUNCH_KAYLA_OUTER_W}px`,
+                  height: `${LAUNCH_KAYLA_OUTER_H}px`,
+                  borderRadius: LAUNCH_KAYLA_OUTER_RADIUS,
+                  overflow: 'visible',
+                  background: 'transparent',
+                  border: 'none',
+                  boxShadow: 'none',
+                  zIndex: 1,
+                }}
+              >
+                <div style={{ width: '100%', height: '100%', background: 'rgba(124,58,237,0.15)', borderRadius: 'inherit' }} />
+              </div>
+            </div>
+
+            <div
+              style={{
+                width: '100%',
+                padding: '4px 20px max(8px, env(safe-area-inset-bottom, 0px))',
+                boxSizing: 'border-box',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+              }}
+            >
+              <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginBottom: '8px' }}>
+                <div style={{ width: '22px', height: '4px', borderRadius: '2px', background: NAVY }} />
+                <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
+                <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  flexWrap: 'nowrap',
+                  gap: '6px',
+                  justifyContent: 'center',
+                  marginBottom: '10px',
+                  width: '100%',
+                  maxWidth: '380px',
+                }}
+              >
+                {[
+                  { id: 'free', text: '100% Free' },
+                  { id: 'a11y', text: '♿ Accessibility First' },
+                  { id: 'ai', text: 'Computer vision' },
+                ].map(({ id, text }) => (
+                  <div
+                    key={id}
+                    style={{
+                      flex: '1 1 0',
+                      minWidth: 0,
+                      padding: '10px 6px',
+                      borderRadius: '12px',
+                      background: 'rgba(255,255,255,0.88)',
+                      backdropFilter: 'blur(12px)',
+                      WebkitBackdropFilter: 'blur(12px)',
+                      border: '0.5px solid rgba(255,255,255,0.65)',
+                      boxShadow: '0 4px 16px rgba(91,33,182,0.06)',
+                      textAlign: 'center',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: NAVY,
+                        lineHeight: 1.25,
+                        letterSpacing: '0.01em',
+                      }}
+                    >
+                      {text}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={goActive}
+                style={{
+                  width: '100%',
+                  maxWidth: '380px',
+                  height: '52px',
+                  background: '#0f0a2e',
+                  border: 'none',
+                  borderRadius: '16px',
+                  color: '#fdfcff',
+                  fontSize: '16px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 8px 24px rgba(15,10,46,.25)',
+                  letterSpacing: '.2px',
+                }}
+              >
+                Get Started →
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {screen === 'active' && (
-        <div style={{ ...shell, position: 'relative' }}>
-          <button type="button" aria-label="Emergency contacts" onClick={() => setScreen('contacts')} style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 2, width: '40px', height: '40px', padding: 0, border: '1px solid #2a2a38', borderRadius: '10px', background: '#14141f', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-              <path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0h-.29c.28.62.29 1.26.29 1.91V19h6v-1.5c0-1.47-2.97-2.5-6-2.5z" fill="#9ca3af" />
-            </svg>
-          </button>
+        <div className="sixth-sense-bg" style={{ ...shell, position: 'relative' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.65)', border: '0.5px solid rgba(196,181,255,0.5)', borderRadius: '20px', padding: '5px 12px' }}>
+                <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: isPaused ? '#6b7280' : '#22c55e', animation: isPaused ? 'none' : 'blink 1.5s ease-in-out infinite' }} />
+                <span style={{ fontSize: '12px', fontWeight: 500, color: PURPLE }}>
+                  {isPaused ? 'Paused' : 'Listening...'}
+                </span>
+              </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px', paddingRight: '48px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span aria-hidden style={{ width: '12px', height: '12px', borderRadius: '50%', background: isPaused ? '#6b7280' : ttsUi.speaking ? '#a855f7' : '#22c55e', boxShadow: isPaused || ttsUi.speaking ? ttsUi.speaking ? '0 0 0 4px rgba(168, 85, 247, 0.28)' : 'none' : '0 0 0 4px rgba(34, 197, 94, 0.25)' }} />
-              <span style={{ fontSize: '14px', color: '#d1d5db', fontWeight: 500 }}>
-                {isPaused ? 'Paused...' : ttsUi.speaking ? ttsUi.source === 'triggered' ? 'Speaking… (you asked)' : 'Speaking… (automatic)' : 'Listening...'}
-              </span>
-            </div>
-            {!isPaused && ttsUi.speaking && (
-              <span style={{ fontSize: '12px', color: '#6b7280', paddingLeft: '22px', lineHeight: 1.35 }}>
-                {ttsUi.source === 'triggered' ? 'This reply is from Ask or a voice command.' : 'This reply is from the timed scan.'}
-              </span>
-            )}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', paddingLeft: '2px', paddingTop: '4px' }}>
-              <span id="auto-update-label" style={{ fontSize: '13px', color: '#9ca3af', fontWeight: 500 }}>Auto</span>
-              <button type="button" role="switch" aria-checked={autoUpdate} aria-labelledby="auto-update-label" onClick={() => setAutoUpdate((v) => !v)} style={{ position: 'relative', width: '44px', height: '24px', flexShrink: 0, borderRadius: '12px', border: 'none', cursor: 'pointer', background: autoUpdate ? BLUE : '#374151', transition: 'background 0.15s ease', padding: 0 }}>
-                <span aria-hidden style={{ position: 'absolute', top: '3px', left: autoUpdate ? '23px' : '3px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.35)', transition: 'left 0.15s ease' }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '12px', color: '#7c6fa0' }}>Auto</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoUpdate}
+                  onClick={() => setAutoUpdate((v) => !v)}
+                  style={{ position: 'relative', width: '36px', height: '20px', borderRadius: '10px', border: 'none', cursor: 'pointer', background: autoUpdate ? PURPLE : '#c4b5fd', padding: 0, transition: 'background .15s' }}
+                >
+                  <span style={{ position: 'absolute', top: '3px', left: autoUpdate ? '19px' : '3px', width: '14px', height: '14px', borderRadius: '50%', background: '#fff', transition: 'left .15s', boxShadow: '0 1px 3px rgba(0,0,0,.2)' }} />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Emergency contacts"
+                onClick={() => setScreen('contacts')}
+                style={{ width: '34px', height: '34px', background: 'rgba(255,255,255,0.65)', border: '0.5px solid rgba(196,181,255,0.5)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0h-.29c.28.62.29 1.26.29 1.91V19h6v-1.5c0-1.47-2.97-2.5-6-2.5z" fill="#7c6fa0"/></svg>
               </button>
             </div>
-          </div>
 
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', minHeight: 0, paddingTop: '300px' }}>
-            <div role="status" aria-live="polite" aria-atomic="true" style={{ width: '100%', maxWidth: '420px', padding: '16px 18px', borderRadius: '12px', background: '#14141f', border: '1px solid #1f1f2e', color: '#fff', fontSize: '16px', lineHeight: 1.5, textAlign: 'center' }}>
-              {narration}
+            <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0, paddingTop: '280px' }}>
+              <div
+                role="status"
+                aria-live="polite"
+                style={{ width: '100%', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)', borderRadius: '16px', padding: '14px 16px' }}
+              >
+                <div style={{ fontSize: '10px', fontWeight: 600, color: '#9d7ef5', letterSpacing: '.8px', marginBottom: '5px' }}>KAYLA SAYS</div>
+                <div style={{ fontSize: '15px', color: NAVY, lineHeight: 1.5 }}>{narration}</div>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: 'auto', paddingTop: '16px', flexShrink: 0 }}>
+              <button type="button" onClick={() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: ASK_TEXT, background: 'rgba(255,255,255,0.6)', border: '0.5px solid #c4b5fd', borderRadius: '14px', cursor: 'pointer' }}>Ask</button>
+              <button type="button" onClick={() => { if (isPaused) { setIsPaused(false); queueMicrotask(() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })); } else { setIsPaused(true); stopSpeaking(); } }} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: '#fdfcff', background: '#dc2626', border: 'none', borderRadius: '14px', cursor: 'pointer' }}>{isPaused ? 'Resume' : 'Pause'}</button>
+              <button type="button" onClick={() => setScreen('sos')} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: '#fdfcff', background: '#0f0a2e', border: 'none', borderRadius: '14px', cursor: 'pointer' }}>SOS</button>
             </div>
           </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: 'auto', paddingTop: '8px' }}>
-            <button type="button" onClick={() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })} style={{ padding: '14px 8px', fontSize: '14px', fontWeight: 600, color: '#fff', background: '#374151', border: 'none', borderRadius: '12px', cursor: 'pointer' }}>Ask</button>
-            <button type="button" onClick={() => { if (isPaused) { setIsPaused(false); queueMicrotask(() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })); } else { setIsPaused(true); stopSpeaking(); } }} style={{ padding: '14px 8px', fontSize: '14px', fontWeight: 600, color: '#fff', background: '#dc2626', border: 'none', borderRadius: '12px', cursor: 'pointer' }}>
-              {isPaused ? 'Resume' : 'Pause'}
-            </button>
-            <button type="button" onClick={() => setScreen('sos')} style={{ padding: '14px 8px', fontSize: '14px', fontWeight: 600, color: '#fff', background: '#ea580c', border: 'none', borderRadius: '12px', cursor: 'pointer' }}>SOS</button>
-          </div>
-        </div>
       )}
 
       {screen === 'contacts' && (
-        <div style={shell}>
+        <div className="sixth-sense-bg" style={shell}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-            <button type="button" aria-label="Back to active screen" onClick={() => setScreen('active')} style={{ flexShrink: 0, width: '40px', height: '40px', border: '1px solid #2a2a38', borderRadius: '10px', background: '#14141f', color: '#fff', fontSize: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>←</button>
-            <h1 style={{ margin: 0, flex: 1, fontSize: '20px', fontWeight: 700, color: '#fff', textAlign: 'center' }}>Emergency Contacts</h1>
+            <button type="button" aria-label="Back to active screen" onClick={() => setScreen('active')} style={{ flexShrink: 0, width: '40px', height: '40px', border: '0.5px solid rgba(196,181,255,0.4)', borderRadius: '10px', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY, fontSize: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>←</button>
+            <h1 style={{ margin: 0, flex: 1, fontSize: '20px', fontWeight: 700, color: NAVY, textAlign: 'center' }}>Emergency Contacts</h1>
             <span style={{ width: '40px', flexShrink: 0 }} aria-hidden />
           </div>
           {contactsLoading ? (
-            <p style={{ color: '#9ca3af', textAlign: 'center', margin: '24px 0' }}>Loading…</p>
+            <p style={{ color: '#7c6fa0', textAlign: 'center', margin: '24px 0' }}>Loading…</p>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, minHeight: 0, overflowY: 'auto', marginBottom: '16px' }}>
-              {contactsList.map((c) => (
-                <li key={c._id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '12px', background: '#14141f', border: '1px solid #1f1f2e' }}>
+              {contactsList.map((c, index) => (
+                <li key={`${c.name}-${c.phone}-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '16px', fontWeight: 600, color: '#fff' }}>{c.name}</div>
-                    <div style={{ fontSize: '14px', color: '#9ca3af', marginTop: '4px' }}>{c.phone}</div>
+                    <div style={{ fontSize: '16px', fontWeight: 600, color: NAVY }}>{c.name}</div>
+                    <div style={{ fontSize: '14px', color: '#7c6fa0', marginTop: '4px' }}>{c.phone}</div>
                   </div>
                   <button type="button" aria-label={`Delete ${c.name}`} onClick={async () => {
                     try {
@@ -505,66 +1292,73 @@ export default function App() {
                       const data = await res.json().catch(() => ({}));
                       if (res.ok && Array.isArray(data.contacts)) setContactsList(data.contacts);
                     } catch { }
-                  }} style={{ flexShrink: 0, padding: '8px 12px', fontSize: '13px', fontWeight: 600, color: '#fff', background: '#dc2626', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>Delete</button>
+                  }} style={{ flexShrink: 0, padding: '8px 12px', fontSize: '13px', fontWeight: 600, color: '#fdfcff', background: '#dc2626', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>Delete</button>
                 </li>
               ))}
             </ul>
           )}
-          <div style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #1f1f2e', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <form onSubmit={async (e) => {
+            e.preventDefault();
+            setContactsFormError('');
+            const name = newContactName.trim();
+            const phone = newContactPhone.trim();
+            if (!name || !phone) { setContactsFormError('Name and phone are required.'); return; }
+            try {
+              const res = await fetch(CONTACTS_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone }) });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) { setContactsFormError(data.error || 'Could not add contact.'); return; }
+              if (Array.isArray(data.contacts)) setContactsList(data.contacts.slice(0, 4));
+              setNewContactName('');
+              setNewContactPhone('');
+            } catch { setContactsFormError('Network error.'); }
+          }} style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '0.5px solid rgba(196,181,255,0.4)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {contactsFormError ? <p style={{ margin: 0, fontSize: '13px', color: '#f87171' }}>{contactsFormError}</p> : null}
-            <input type="text" placeholder="Name" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} autoComplete="name" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '1px solid #2a2a38', background: '#12121a', color: '#fff' }} />
-            <input type="tel" placeholder="Phone (+12345678900)" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '1px solid #2a2a38', background: '#12121a', color: '#fff' }} />
-            <button type="button" onClick={async () => {
-              setContactsFormError('');
-              const name = newContactName.trim();
-              const phone = newContactPhone.trim();
-              if (!name || !phone) { setContactsFormError('Name and phone are required.'); return; }
-              try {
-                const res = await fetch(CONTACTS_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone }) });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) { setContactsFormError(data.error || 'Could not add contact.'); return; }
-                if (Array.isArray(data.contacts)) setContactsList(data.contacts);
-                setNewContactName('');
-                setNewContactPhone('');
-              } catch { setContactsFormError('Network error.'); }
-            }} style={{ padding: '14px 16px', fontSize: '15px', fontWeight: 600, color: '#fff', background: BLUE, border: 'none', borderRadius: '12px', cursor: 'pointer' }}>Add Contact</button>
-          </div>
+            <input type="text" placeholder="Name" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} autoComplete="name" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
+            <input type="tel" placeholder="Phone Number" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
+            <button type="submit" style={{ padding: '14px 16px', fontSize: '15px', fontWeight: 600, color: '#fdfcff', background: '#0f0a2e', border: 'none', borderRadius: '12px', cursor: 'pointer' }}>Add</button>
+          </form>
         </div>
       )}
 
       {screen === 'sos' && (
-        <div style={{ ...shell, background: 'linear-gradient(180deg, rgba(220, 38, 38, 0.2) 0%, rgba(10, 10, 15, 0.96) 40%, #0a0a0f 100%)', borderTop: '3px solid rgba(220, 38, 38, 0.45)' }}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '28px', minHeight: 0, padding: '24px 16px' }}>
-            <div aria-hidden style={{ animation: 'sixthSenseSosPulse 1.2s ease-in-out infinite', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(72px, 22vw, 110px)', lineHeight: 1 }}>☎️</div>
-            <h1 style={{ margin: 0, fontSize: 'clamp(28px, 8vw, 40px)', fontWeight: 800, color: '#ef4444', textAlign: 'center', letterSpacing: '-0.02em' }}>Calling 911</h1>
-            <div aria-live="polite" style={{ fontSize: 'clamp(44px, 14vw, 64px)', fontWeight: 800, color: '#fca5a5', fontVariantNumeric: 'tabular-nums' }}>
-              {sosSecondsLeft != null ? sosSecondsLeft : COUNTDOWN_SECONDS}
-            </div>
-            <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '200px', height: '200px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, fontSize: '20px', fontWeight: 800, color: '#fff', background: '#dc2626', border: 'none', borderRadius: '50%', cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.06em' }}>CANCEL</button>
+        <div className="sixth-sense-bg" style={{ minHeight: '100dvh', background: BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', padding: '24px 24px 40px', fontFamily: '-apple-system, system-ui, sans-serif', color: NAVY }}>
+          <div aria-hidden style={{ fontSize: '64px', animation: 'sixthSenseSosPulse 1.2s ease-in-out infinite' }}>📞</div>
+          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 700, color: '#dc2626', textAlign: 'center' }}>Calling 911</h1>
+          <div aria-live="polite" style={{ fontSize: '64px', fontWeight: 800, color: '#dc2626', fontVariantNumeric: 'tabular-nums' }}>
+            {sosSecondsLeft != null ? sosSecondsLeft : COUNTDOWN_SECONDS}
+          </div>
+          <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '180px', height: '180px', background: '#dc2626', border: 'none', borderRadius: '50%', color: '#fdfcff', fontSize: '20px', fontWeight: 800, cursor: 'pointer', letterSpacing: '1px', boxShadow: '0 8px 32px rgba(220,38,38,0.4)' }}>
+            CANCEL
+          </button>
+          <div style={{ background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)', borderRadius: '12px', padding: '10px 16px', fontSize: '13px', color: NAVY, textAlign: 'center' }}>
+            Say "Hey Kayla cancel" to stop
           </div>
         </div>
       )}
 
       {screen === 'help' && (
-        <div style={{ ...shell, background: 'linear-gradient(180deg, rgba(220, 38, 38, 0.18) 0%, rgba(10, 10, 15, 0.96) 45%, #0a0a0f 100%)', borderTop: '3px solid rgba(220, 38, 38, 0.4)' }}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', minHeight: 0, padding: '24px 16px' }}>
-            <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: '#fff', textAlign: 'center', maxWidth: '340px', lineHeight: 1.3 }}>Contacting Emergency Contacts</h2>
-            <div aria-live="polite" style={{ fontSize: 'clamp(44px, 14vw, 64px)', fontWeight: 800, color: '#fca5a5', fontVariantNumeric: 'tabular-nums' }}>
-              {helpSecondsLeft != null ? helpSecondsLeft : COUNTDOWN_SECONDS}
-            </div>
-            {helpContactsLoading ? (
-              <p style={{ color: '#9ca3af', margin: 0 }}>Loading contacts…</p>
-            ) : (
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, width: '100%', maxWidth: '360px', maxHeight: 'min(28vh, 200px)', display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
-                {helpContactsList.map((c) => (
-                  <li key={c._id} style={{ padding: '14px 16px', borderRadius: '12px', background: 'rgba(30, 30, 42, 0.85)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#e5e7eb', fontSize: '15px', fontWeight: 600 }}>
-                    <span style={{ display: 'block', color: '#fff' }}>{c.name}</span>
-                    <span style={{ display: 'block', marginTop: '4px', fontSize: '14px', fontWeight: 500, color: '#9ca3af' }}>{c.phone}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '200px', height: '200px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, fontSize: '20px', fontWeight: 800, color: '#fff', background: '#dc2626', border: 'none', borderRadius: '50%', cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.06em' }}>CANCEL</button>
+        <div className="sixth-sense-bg" style={{ minHeight: '100dvh', background: BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', padding: '24px 24px 40px', fontFamily: '-apple-system, system-ui, sans-serif', color: NAVY }}>
+          <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: NAVY, textAlign: 'center', maxWidth: '280px', lineHeight: 1.3 }}>Contacting Emergency Contacts</h2>
+          <div aria-live="polite" style={{ fontSize: '64px', fontWeight: 800, color: '#dc2626', fontVariantNumeric: 'tabular-nums' }}>
+            {helpSecondsLeft != null ? helpSecondsLeft : COUNTDOWN_SECONDS}
+          </div>
+          {helpContactsLoading ? (
+            <p style={{ color: '#7c6fa0', margin: 0 }}>Loading contacts…</p>
+          ) : (
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, width: '100%', maxWidth: '320px', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '200px', overflowY: 'auto' }}>
+              {helpContactsList.map((c, index) => (
+                <li key={`${c.name}-${index}`} style={{ padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)' }}>
+                  <div style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>{c.name}</div>
+                  <div style={{ fontSize: '13px', color: '#7c6fa0', marginTop: '2px' }}>{c.phone}</div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '180px', height: '180px', background: '#dc2626', border: 'none', borderRadius: '50%', color: '#fdfcff', fontSize: '20px', fontWeight: 800, cursor: 'pointer', letterSpacing: '1px', boxShadow: '0 8px 32px rgba(220,38,38,0.4)' }}>
+            CANCEL
+          </button>
+          <div style={{ background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)', borderRadius: '12px', padding: '10px 16px', fontSize: '13px', color: NAVY, textAlign: 'center' }}>
+            Say "Hey Kayla cancel" to stop
           </div>
         </div>
       )}

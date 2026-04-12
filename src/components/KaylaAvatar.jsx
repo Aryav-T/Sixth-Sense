@@ -1,69 +1,94 @@
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }, ref) {
-    const videoRef = useRef(null);
-    const audioRef = useRef(null);
-    const roomRef = useRef(null);
+const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken, videoStyle = {} }, ref) {
+  const videoRef = useRef(null);
+  const audioRef = useRef(null);
+  const roomRef = useRef(null);
 
-    useImperativeHandle(ref, () => ({
-        speak(text) {
-        const room = roomRef.current;
-        if (!room) return;
-        const encoder = new TextEncoder();
-        const data = encoder.encode(JSON.stringify({
-            event_type: 'avatar.speak_text',
-            text: text
-        }));
-        room.localParticipant.publishData(data, {
-            reliable: true,
-            topic: 'agent-control'
-        });
-        }
-    }));
-
-    useEffect(() => {
-        if (!livekitUrl || !livekitToken) return;
-        const room = new Room();
-        roomRef.current = room;
-        room.on(RoomEvent.TrackSubscribed, (track) => {
-            if (track.kind === Track.Kind.Video) {
-                track.attach(videoRef.current);
-            }
-            if (track.kind === Track.Kind.Audio) {
-                track.attach(audioRef.current);
-            }
-            });
-
-            room.connect(livekitUrl, livekitToken).then(() => {
-    setTimeout(() => {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(JSON.stringify({
-        event_type: 'avatar.interrupt',
-        }));
-        room.localParticipant.publishData(data, {
+  useImperativeHandle(ref, () => ({
+    speak(text) {
+      const room = roomRef.current;
+      if (!room) return;
+      const encoder = new TextEncoder();
+      const data = encoder.encode(
+        JSON.stringify({
+          event_type: 'avatar.speak_text',
+          text: text,
+        }),
+      );
+      room.localParticipant.publishData(data, {
         reliable: true,
-        topic: 'agent-control'
-        });
-    }, 300);
-    }).catch(console.error);
+        topic: 'agent-control',
+      });
+    },
+  }));
 
-            return () => {
-            room.disconnect();
-            };
-    }, [livekitUrl, livekitToken]);
+  useEffect(() => {
+    if (!livekitUrl || !livekitToken) return;
+    const room = new Room();
+    roomRef.current = room;
+    room.on(RoomEvent.TrackSubscribed, (track) => {
+      if (track.kind === Track.Kind.Video) {
+        track.attach(videoRef.current);
+      }
+      if (track.kind === Track.Kind.Audio) {
+        track.attach(audioRef.current);
+      }
+    });
 
-    return (
-        <div style={{ width: '100%', maxWidth: '420px', height: '280px', borderRadius: '14px', overflow: 'hidden', background: '#12121a' }}>
-        <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-        <audio ref={audioRef} autoPlay playsInline controls style={{ display: 'none' }} />
-        </div>
-    );
+    room
+      .connect(livekitUrl, livekitToken)
+      .then(() => {
+        setTimeout(() => {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(
+            JSON.stringify({
+              event_type: 'avatar.interrupt',
+            }),
+          );
+          room.localParticipant.publishData(data, {
+            reliable: true,
+            topic: 'agent-control',
+          });
+        }, 300);
+      })
+      .catch(console.error);
+
+    return () => {
+      room.disconnect();
+    };
+  }, [livekitUrl, livekitToken]);
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        position: 'relative',
+        borderRadius: '0',
+        background: 'transparent',
+        transformStyle: 'preserve-3d',
+      }}
+    >
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          display: 'block',
+          borderRadius: '0',
+          background: 'transparent',
+          ...videoStyle,
+        }}
+      />
+      <audio ref={audioRef} autoPlay playsInline controls style={{ display: 'none' }} />
+    </div>
+  );
 });
 
 export default KaylaAvatar;
