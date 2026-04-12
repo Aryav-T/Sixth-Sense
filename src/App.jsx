@@ -50,7 +50,7 @@ function shouldApplyNarration(opts, isPaused) {
 }
 
 /** Launch hero: circular frame; ring diameters 1.45× and 1.6× avatar diameter. */
-const LAUNCH_KAYLA_DIAM = 200;
+const LAUNCH_KAYLA_DIAM = 220;
 const LAUNCH_KAYLA_OUTER_W = LAUNCH_KAYLA_DIAM;
 const LAUNCH_KAYLA_OUTER_H = LAUNCH_KAYLA_DIAM;
 const LAUNCH_KAYLA_OUTER_RADIUS = '50%';
@@ -64,11 +64,11 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
   const z = compact
     ? {
         minHeight: '100%',
-        perspective: '720px',
+        perspective: '800px',
         deckW: Math.round(0.95 * LAUNCH_KAYLA_DIAM),
-        deckH: 32,
+        deckH: 36,
         deckBottom: '4%',
-        holo: Math.min(360, Math.round(LAUNCH_RING_OUTER * 1.05)),
+        holo: Math.min(400, Math.round(LAUNCH_RING_OUTER * 1.05)),
         glowW: Math.round(0.88 * LAUNCH_KAYLA_DIAM),
         glowH: Math.round(0.88 * LAUNCH_KAYLA_DIAM),
         glowBg: 'linear-gradient(145deg, rgba(210,195,255,0.55), rgba(167,139,250,0.22))',
@@ -76,23 +76,23 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
         ringOuterBorder: '1px dashed rgba(196,167,255,0.32)',
         ringInner: LAUNCH_RING_INNER,
         ringInnerBorder: '1.5px dashed rgba(139,92,246,0.38)',
-        orbTop: '-6px',
-        orbSize: 11,
-        orbML: '-5.5px',
+        orbTop: '-7px',
+        orbSize: 12,
+        orbML: '-6px',
         frameMaxW: LAUNCH_KAYLA_DIAM - LAUNCH_KAYLA_PAD * 2,
         frameMaxH: LAUNCH_KAYLA_DIAM - LAUNCH_KAYLA_PAD * 2,
-        translateZ: 24,
+        translateZ: 27,
         outerRadius: LAUNCH_KAYLA_OUTER_RADIUS,
         pad: LAUNCH_KAYLA_PAD,
         frameBg: 'linear-gradient(160deg, rgba(255,255,255,0.98), rgba(245,238,255,0.9), rgba(230,216,255,0.82))',
         frameShadow:
           '0 2px 0 rgba(255,255,255,0.75) inset, 0 10px 28px -12px rgba(15,10,46,0.2), 0 0 0 0.5px rgba(124,58,237,0.35)',
         innerRadius: LAUNCH_KAYLA_INNER_RADIUS,
-        tagBottom: { bottom: '6px', left: '4px', padding: '7px 11px', maxW: 'min(200px, 88vw)', br: 12 },
-        tagBodyFs: 12,
-        tagTitleFs: 9,
-        tagTop: { top: '6px', right: '4px', padding: '6px 11px', br: 12 },
-        tagTopFs: 10,
+        tagBottom: { bottom: '6px', left: '4px', padding: '8px 12px', maxW: 'min(220px, 88vw)', br: 13 },
+        tagBodyFs: 13,
+        tagTitleFs: 10,
+        tagTop: { top: '6px', right: '4px', padding: '7px 12px', br: 13 },
+        tagTopFs: 11,
       }
     : {
         minHeight: '160px',
@@ -911,7 +911,7 @@ export default function App() {
         }
         @keyframes float3dLaunch {
           0%, 100% { transform: translateY(0px) translateZ(0px) rotateX(2deg) scale(1); }
-          50% { transform: translateY(-18px) translateZ(22px) rotateX(-4deg) scale(1.06); }
+          50% { transform: translateY(-20px) translateZ(25px) rotateX(-4.5deg) scale(1.07); }
         }
         @keyframes holoSweep {
           0% { transform: rotate(0deg) scale(1); opacity: 0.35; }
@@ -1078,13 +1078,13 @@ export default function App() {
                 width: '100%',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                <div style={{ width: '26px', height: '26px', background: PURPLE, borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5"/><circle cx="7" cy="7" r="2" fill="white"/></svg>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ width: '30px', height: '30px', background: PURPLE, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="16" height="16" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5"/><circle cx="7" cy="7" r="2" fill="white"/></svg>
                 </div>
-                <span style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>Sixth Sense</span>
+                <span style={{ fontSize: '17px', fontWeight: 600, color: NAVY }}>Sixth Sense</span>
               </div>
-              <span style={{ fontSize: '13px', color: '#9d7ef5' }}>Skip</span>
+              <span style={{ fontSize: '15px', fontWeight: 600, color: '#9d7ef5' }}>Skip</span>
             </div>
 
             <div style={{ marginTop: '12px', animation: 'fadeUp .55s ease both', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -1109,7 +1109,7 @@ export default function App() {
                   marginTop: '10px',
                   display: 'flex',
                   flexWrap: 'wrap',
-                  gap: '6px',
+                  gap: '8px',
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}
@@ -1120,14 +1120,14 @@ export default function App() {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      padding: '5px 12px',
+                      padding: '7px 15px',
                       borderRadius: '999px',
                       background: 'rgba(255,255,255,0.88)',
                       backdropFilter: 'blur(12px)',
                       WebkitBackdropFilter: 'blur(12px)',
                       border: '0.5px solid rgba(124,58,237,0.45)',
                       color: PURPLE,
-                      fontSize: '13px',
+                      fontSize: '14px',
                       fontWeight: 600,
                       animation: 'float 2s ease-in-out infinite',
                       animationDelay: `${i * 0.3}s`,
@@ -1162,6 +1162,7 @@ export default function App() {
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginTop: 0,
+                transform: 'translateY(-20px)',
                 overflow: 'visible',
               }}
             >
