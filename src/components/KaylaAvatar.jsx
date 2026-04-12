@@ -34,12 +34,24 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken, 
       }
       if (track.kind === Track.Kind.Audio) {
         track.attach(audioRef.current);
+        audioRef.current.play().catch(() => {});
       }
     });
 
     room
       .connect(livekitUrl, livekitToken)
       .then(() => {
+        // Unlock iOS audio on first user interaction
+        const unlock = () => {
+          if (audioRef.current) {
+            audioRef.current.play().catch(() => {});
+          }
+          document.removeEventListener('touchstart', unlock);
+          document.removeEventListener('click', unlock);
+        };
+        document.addEventListener('touchstart', unlock);
+        document.addEventListener('click', unlock);
+
         setTimeout(() => {
           const encoder = new TextEncoder();
           const data = encoder.encode(
@@ -86,7 +98,19 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken, 
           ...videoStyle,
         }}
       />
-      <audio ref={audioRef} autoPlay playsInline muted={false} style={{ position: 'fixed', bottom: 0, left: 0, width: '1px', height: '1px', opacity: 0.01 }} />
+      <audio
+        ref={audioRef}
+        autoPlay
+        playsInline
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          width: '1px',
+          height: '1px',
+          opacity: 0.01,
+        }}
+      />
     </div>
   );
 });
