@@ -400,7 +400,7 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
                   textShadow: '0 0 12px rgba(255,255,255,0.35)',
                 }}
               >
-                AI VISION
+                Ai powered
               </span>
             </div>
           </div>
@@ -470,7 +470,7 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
                 textShadow: '0 0 12px rgba(255,255,255,0.35)',
               }}
             >
-              AI VISION
+              Ai powered
             </span>
           </div>
         </>
@@ -1213,7 +1213,7 @@ export default function App() {
                 {[
                   { id: 'free', text: '100% Free' },
                   { id: 'a11y', text: '♿ Accessibility First' },
-                  { id: 'ai', text: 'AI powered' },
+                  { id: 'ai', text: 'Computer vision' },
                 ].map(({ id, text }) => (
                   <div
                     key={id}
