@@ -49,39 +49,48 @@ function shouldApplyNarration(opts, isPaused) {
   return opts.updateNarration === true || !isPaused;
 }
 
+/** Launch hero: pill width defines “diameter”; dashed rings are 1.45× and 1.6× that width. */
+const LAUNCH_KAYLA_OUTER_W = 168;
+const LAUNCH_KAYLA_OUTER_H = Math.round((135 / 110) * LAUNCH_KAYLA_OUTER_W);
+const LAUNCH_KAYLA_PAD = 2;
+const LAUNCH_RING_OUTER = Math.round(1.6 * LAUNCH_KAYLA_OUTER_W);
+const LAUNCH_RING_INNER = Math.round(1.45 * LAUNCH_KAYLA_OUTER_W);
+const LAUNCH_KAYLA_TOP_R = Math.round(LAUNCH_KAYLA_OUTER_W / 2);
+const LAUNCH_KAYLA_BOT_R = Math.round((22 / 110) * LAUNCH_KAYLA_OUTER_W);
+
 function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false }) {
   const z = compact
     ? {
-        minHeight: '135px',
-        perspective: '560px',
-        deckW: 92,
-        deckH: 20,
+        minHeight: `${LAUNCH_KAYLA_OUTER_H}px`,
+        perspective: '720px',
+        deckW: Math.round(0.92 * LAUNCH_KAYLA_OUTER_W),
+        deckH: 28,
         deckBottom: '5%',
-        holo: 118,
-        glowW: 76,
-        glowH: 86,
+        holo: Math.min(320, Math.round(LAUNCH_RING_OUTER * 1.06)),
+        glowW: Math.round(0.48 * LAUNCH_KAYLA_OUTER_W),
+        glowH: Math.round(0.55 * LAUNCH_KAYLA_OUTER_H),
         glowBg: 'linear-gradient(145deg, rgba(230,220,255,0.5), rgba(196,167,255,0.18))',
-        ringOuter: 108,
+        ringOuter: LAUNCH_RING_OUTER,
         ringOuterBorder: '1px dashed rgba(196,167,255,0.32)',
-        ringInner: 96,
+        ringInner: LAUNCH_RING_INNER,
         ringInnerBorder: '1.5px dashed rgba(139,92,246,0.38)',
-        orbTop: '-4px',
-        orbSize: 8,
-        orbML: '-4px',
-        frameMaxW: 106,
-        frameMaxH: 131,
-        translateZ: 16,
-        outerRadius: '55px 55px 22px 22px',
-        pad: 2,
+        orbTop: '-5px',
+        orbSize: 10,
+        orbML: '-5px',
+        frameMaxW: LAUNCH_KAYLA_OUTER_W - LAUNCH_KAYLA_PAD * 2,
+        frameMaxH: LAUNCH_KAYLA_OUTER_H - LAUNCH_KAYLA_PAD * 2,
+        translateZ: 20,
+        outerRadius: `${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_BOT_R}px ${LAUNCH_KAYLA_BOT_R}px`,
+        pad: LAUNCH_KAYLA_PAD,
         frameBg: 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(252,250,255,0.78))',
         frameShadow:
           '0 1px 0 rgba(255,255,255,0.65) inset, 0 6px 18px -10px rgba(15,10,46,0.15), 0 0 0 0.5px rgba(124,58,237,0.28)',
-        innerRadius: '53px 53px 20px 20px',
-        tagBottom: { bottom: '4px', left: '2px', padding: '6px 9px', maxW: 'min(132px, 85vw)', br: 11 },
-        tagBodyFs: 11,
-        tagTitleFs: 8,
-        tagTop: { top: '4px', right: '2px', padding: '5px 9px', br: 11 },
-        tagTopFs: 9,
+        innerRadius: `${LAUNCH_KAYLA_TOP_R - LAUNCH_KAYLA_PAD}px ${LAUNCH_KAYLA_TOP_R - LAUNCH_KAYLA_PAD}px ${LAUNCH_KAYLA_BOT_R - LAUNCH_KAYLA_PAD}px ${LAUNCH_KAYLA_BOT_R - LAUNCH_KAYLA_PAD}px`,
+        tagBottom: { bottom: '6px', left: '4px', padding: '7px 11px', maxW: 'min(200px, 88vw)', br: 12 },
+        tagBodyFs: 12,
+        tagTitleFs: 9,
+        tagTop: { top: '6px', right: '4px', padding: '6px 11px', br: 12 },
+        tagTopFs: 10,
       }
     : {
         minHeight: '160px',
@@ -990,20 +999,20 @@ export default function App() {
               style={{
                 position: 'relative',
                 width: '100%',
-                minHeight: '200px',
+                minHeight: `${LAUNCH_RING_OUTER + 56}px`,
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginTop: '16px',
+                marginTop: '12px',
                 overflow: 'visible',
               }}
             >
               <div
                 style={{
                   position: 'relative',
-                  width: '110px',
-                  height: '135px',
-                  borderRadius: '55px 55px 22px 22px',
+                  width: `${LAUNCH_KAYLA_OUTER_W}px`,
+                  height: `${LAUNCH_KAYLA_OUTER_H}px`,
+                  borderRadius: `${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_BOT_R}px ${LAUNCH_KAYLA_BOT_R}px`,
                   overflow: 'visible',
                   background: 'transparent',
                   border: 'none',
@@ -1017,7 +1026,7 @@ export default function App() {
 
             <div
               style={{
-                padding: '16px 20px calc(32px + env(safe-area-inset-bottom, 0px))',
+                padding: '12px 20px max(12px, env(safe-area-inset-bottom, 0px))',
                 boxSizing: 'border-box',
               }}
             >
