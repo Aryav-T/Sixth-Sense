@@ -690,7 +690,7 @@ export default function App() {
       try {
         const res = await fetch(CONTACTS_API_URL);
         const data = await res.json().catch(() => ({}));
-        if (!cancelled) setContactsList(Array.isArray(data.contacts) ? data.contacts : []);
+        if (!cancelled) setContactsList(Array.isArray(data.contacts) ? data.contacts.slice(0, 4) : []);
       } catch { if (!cancelled) setContactsList([]); }
       finally { if (!cancelled) setContactsLoading(false); }
     })();
@@ -705,7 +705,7 @@ export default function App() {
       try {
         const res = await fetch(CONTACTS_API_URL);
         const data = await res.json().catch(() => ({}));
-        if (!cancelled && Array.isArray(data.contacts)) setHelpContactsList(data.contacts);
+        if (!cancelled && Array.isArray(data.contacts)) setHelpContactsList(data.contacts.slice(0, 4));
       } catch { if (!cancelled) setHelpContactsList([]); }
       finally { if (!cancelled) setHelpContactsLoading(false); }
     })();
@@ -1288,9 +1288,9 @@ export default function App() {
                   </div>
                   <button type="button" aria-label={`Delete ${c.name}`} onClick={async () => {
                     try {
-                      const res = await fetch(`${CONTACTS_API_URL}/${c._id}`, { method: 'DELETE' });
+                      const res = await fetch(`${CONTACTS_API_URL}/${index}`, { method: 'DELETE' });
                       const data = await res.json().catch(() => ({}));
-                      if (res.ok && Array.isArray(data.contacts)) setContactsList(data.contacts);
+                      if (res.ok && Array.isArray(data.contacts)) setContactsList(data.contacts.slice(0, 4));
                     } catch { }
                   }} style={{ flexShrink: 0, padding: '8px 12px', fontSize: '13px', fontWeight: 600, color: '#fdfcff', background: '#dc2626', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>Delete</button>
                 </li>
