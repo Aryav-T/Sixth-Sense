@@ -5,9 +5,9 @@ const BG = 'linear-gradient(165deg, #f5f0ff 0%, #e8deff 32%, #d8c9fc 58%, #c9b8f
 const PURPLE = '#5b21b6';
 const NAVY = '#0f0a2e';
 const ASK_TEXT = '#4c1d95';
-const ANALYZE_URL = 'http://localhost:3001/analyze';
-const CONTACTS_API_URL = 'http://localhost:3001/contacts';
-const CONTACTS_ALERT_URL = 'http://localhost:3001/contacts/alert';
+const ANALYZE_URL = 'https://sixth-sense-production.up.railway.app/analyze';
+const CONTACTS_API_URL = 'https://sixth-sense-production.up.railway.app/contacts';
+const CONTACTS_ALERT_URL = 'https://sixth-sense-production.up.railway.app/contacts/alert';
 const AUTO_UPDATE_INTERVAL_MS = 30_000;
 const VOICE_COMMAND_COOLDOWN_MS = 5000;
 const COUNTDOWN_SECONDS = 15;
@@ -492,7 +492,7 @@ export default function App() {
 
   async function fetchAvatarSession() {
     try {
-      const res = await fetch('http://localhost:3001/avatar/session', {
+      const res = await fetch('https://sixth-sense-production.up.railway.app/avatar/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
