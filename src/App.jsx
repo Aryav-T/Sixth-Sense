@@ -8,7 +8,7 @@ const ASK_TEXT = '#4c1d95';
 const ANALYZE_URL = 'https://sixth-sense-production.up.railway.app/analyze';
 const CONTACTS_API_URL = 'https://sixth-sense-production.up.railway.app/contacts';
 const CONTACTS_ALERT_URL = 'https://sixth-sense-production.up.railway.app/contacts/alert';
-const AUTO_UPDATE_INTERVAL_MS = 30_000;
+const AUTO_UPDATE_INTERVAL_MS = 15_000;
 const VOICE_COMMAND_COOLDOWN_MS = 5000;
 const COUNTDOWN_SECONDS = 15;
 
