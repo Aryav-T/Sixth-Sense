@@ -65,11 +65,9 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }
       style={{
         width: '100%',
         height: '100%',
-        borderRadius: '0',
-        background: 'transparent',
         overflow: 'hidden',
         position: 'relative',
-        zIndex: 1,
+        borderRadius: '0',
       }}
     >
       <video
@@ -80,7 +78,8 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'top center',
+          display: 'block',
+          borderRadius: '0',
         }}
       />
       <audio ref={audioRef} autoPlay playsInline controls style={{ display: 'none' }} />
