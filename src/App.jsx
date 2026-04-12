@@ -455,119 +455,74 @@ export default function App() {
           75% { transform: translate(-2px, -2px); }
           100% { transform: translate(0, 0); }
         }
+        @keyframes ringRotate {
+          from { transform: translateX(-50%) rotate(0deg); }
+          to { transform: translateX(-50%) rotate(360deg); }
+        }
+        @keyframes ringPulse {
+          0%, 100% { opacity: 0.3; transform: translateX(-50%) scale(1); }
+          50% { opacity: 0.6; transform: translateX(-50%) scale(1.04); }
+        }
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
 
-      <div
-        style={
-          screen === 'launch'
-            ? {
-                position: 'fixed',
-                bottom: 0,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: '100%',
-                maxWidth: '420px',
-                height: '50dvh',
-                minHeight: '260px',
-                zIndex: 2,
-                borderRadius: '28px 28px 0 0',
-                overflow: 'hidden',
-                boxSizing: 'border-box',
-              }
-            : screen === 'active'
-              ? {
-                  position: 'fixed',
-                  top: 0,
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  width: '100%',
-                  maxWidth: '420px',
-                  height: 'min(42dvh, 300px)',
-                  minHeight: '200px',
-                  zIndex: 2,
-                  pointerEvents: 'auto',
-                  overflow: 'hidden',
-                  boxSizing: 'border-box',
-                }
-              : {
-                  position: 'fixed',
-                  width: '1px',
-                  height: '1px',
-                  opacity: 0,
-                  overflow: 'hidden',
-                  pointerEvents: 'none',
-                  zIndex: -1,
-                  bottom: 0,
-                  right: 0,
-                }
-        }
-      >
-        {screen === 'launch' && (
-          <>
-            <div
-              style={{
-                position: 'absolute',
-                top: '12px',
-                right: '12px',
-                zIndex: 20,
-                background: '#fff',
-                borderRadius: '999px',
-                padding: '5px 12px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                boxShadow: '0 4px 14px rgba(109,40,217,.2)',
-                border: '0.5px solid rgba(196,181,255,.5)',
-              }}
-            >
-              <div
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  background: '#22c55e',
-                  animation: 'blink 1.5s ease-in-out infinite',
-                }}
-              />
-              <span style={{ fontSize: '12px', fontWeight: 700, color: NAVY, letterSpacing: '.3px' }}>Live</span>
-            </div>
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '80px',
-                left: '16px',
-                zIndex: 20,
-                background: '#fff',
-                borderRadius: '14px',
-                padding: '10px 14px',
-                boxShadow: '0 4px 20px rgba(15,10,46,.12)',
-                border: '0.5px solid rgba(196,181,255,.45)',
-                maxWidth: 'min(220px, 85%)',
-              }}
-            >
-              <div style={{ fontSize: '10px', fontWeight: 600, color: '#9d7ef5', marginBottom: '4px' }}>Kayla says</div>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: NAVY, lineHeight: 1.3 }}>Hi! I'm Kayla 👋</div>
-            </div>
-          </>
-        )}
-        <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
-      </div>
+      {screen === 'active' && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '100%',
+            maxWidth: '420px',
+            height: 'min(42dvh, 300px)',
+            minHeight: '200px',
+            zIndex: 2,
+            pointerEvents: 'auto',
+            overflow: 'hidden',
+            boxSizing: 'border-box',
+            borderRadius: '28px 28px 0 0',
+            background: 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)',
+            border: '3px solid rgba(255,255,255,0.85)',
+            boxShadow: '0 8px 32px rgba(91,33,182,0.18)',
+          }}
+        >
+          <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+        </div>
+      )}
+
+      {screen !== 'launch' && screen !== 'active' && (
+        <div
+          style={{
+            position: 'fixed',
+            width: '1px',
+            height: '1px',
+            opacity: 0,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+            zIndex: -1,
+            bottom: 0,
+            right: 0,
+          }}
+        >
+          <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+        </div>
+      )}
 
       {screen === 'launch' && (
-        <>
-          <div
-            style={{
-              minHeight: '100dvh',
-              boxSizing: 'border-box',
-              paddingBottom: 'calc(50dvh + 88px)',
-              background: BG,
-              color: NAVY,
-              fontFamily: '-apple-system, system-ui, sans-serif',
-              WebkitFontSmoothing: 'antialiased',
-            }}
-          >
+        <div
+          style={{
+            minHeight: '100dvh',
+            boxSizing: 'border-box',
+            background: BG,
+            color: NAVY,
+            fontFamily: '-apple-system, system-ui, sans-serif',
+            WebkitFontSmoothing: 'antialiased',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
             <div style={{ padding: '0 20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '20px', flexShrink: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
@@ -668,23 +623,115 @@ export default function App() {
                 </div>
               </div>
             </div>
-          </div>
 
-          <div
-            style={{
-              position: 'fixed',
-              bottom: 0,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '100%',
-              maxWidth: '420px',
-              zIndex: 4,
-              padding: '0 20px calc(16px + env(safe-area-inset-bottom, 0px))',
-              boxSizing: 'border-box',
-              pointerEvents: 'none',
-            }}
-          >
-            <div style={{ pointerEvents: 'auto' }}>
+          <div style={{ marginTop: '16px', flexShrink: 0 }}>
+            <div
+              style={{
+                position: 'relative',
+                margin: '0 20px',
+                height: '340px',
+                borderRadius: '28px',
+                overflow: 'hidden',
+                background: 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)',
+                border: '3px solid rgba(255,255,255,0.85)',
+                boxShadow: '0 8px 32px rgba(91,33,182,0.18)',
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '-80px',
+                  left: '50%',
+                  width: '340px',
+                  height: '340px',
+                  borderRadius: '50%',
+                  border: '1px dashed rgba(255,255,255,0.25)',
+                  background: 'transparent',
+                  zIndex: 0,
+                  animation: 'ringRotate 12s linear infinite',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '-55px',
+                  left: '50%',
+                  width: '265px',
+                  height: '265px',
+                  borderRadius: '50%',
+                  border: '1.5px solid rgba(255,255,255,0.3)',
+                  background: 'transparent',
+                  zIndex: 0,
+                  animation: 'ringPulse 3s ease-in-out infinite',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '-35px',
+                  left: '50%',
+                  width: '200px',
+                  height: '200px',
+                  borderRadius: '50%',
+                  border: '1.5px solid rgba(255,255,255,0.2)',
+                  background: 'rgba(255,255,255,0.08)',
+                  zIndex: 0,
+                  animation: 'ringRotate 8s linear infinite reverse',
+                }}
+              />
+              <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '12px',
+                  right: '12px',
+                  zIndex: 20,
+                  background: '#fff',
+                  borderRadius: '999px',
+                  padding: '5px 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  boxShadow: '0 4px 14px rgba(109,40,217,.2)',
+                  border: '0.5px solid rgba(196,181,255,.5)',
+                }}
+              >
+                <div
+                  style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: '#22c55e',
+                    animation: 'blink 1.5s ease-in-out infinite',
+                  }}
+                />
+                <span style={{ fontSize: '12px', fontWeight: 700, color: NAVY, letterSpacing: '.3px' }}>Live</span>
+              </div>
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '80px',
+                  left: '16px',
+                  zIndex: 20,
+                  background: '#fff',
+                  borderRadius: '14px',
+                  padding: '10px 14px',
+                  boxShadow: '0 4px 20px rgba(15,10,46,.12)',
+                  border: '0.5px solid rgba(196,181,255,.45)',
+                  maxWidth: 'min(220px, calc(100% - 32px))',
+                }}
+              >
+                <div style={{ fontSize: '10px', fontWeight: 600, color: '#9d7ef5', marginBottom: '4px' }}>Kayla says</div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: NAVY, lineHeight: 1.3 }}>Hi! I'm Kayla 👋</div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '16px 20px calc(32px + env(safe-area-inset-bottom, 0px))',
+                boxSizing: 'border-box',
+              }}
+            >
               <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginBottom: '12px' }}>
                 <div style={{ width: '22px', height: '4px', borderRadius: '2px', background: NAVY }} />
                 <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
@@ -711,7 +758,7 @@ export default function App() {
               </button>
             </div>
           </div>
-        </>
+        </div>
       )}
 
       {screen === 'active' && (
