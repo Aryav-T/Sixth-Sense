@@ -570,6 +570,9 @@ export default function App() {
     return false;
   }
 
+  useEffect(() => {
+    fetchAvatarSession();
+  }, []);
 
   useEffect(() => {
     const stopFully = screen === 'launch' || screen === 'contacts';
@@ -814,15 +817,7 @@ export default function App() {
     WebkitFontSmoothing: 'antialiased',
   };
 
-  const goActive = () => {
-  if (window.AudioContext || window.webkitAudioContext) {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    ctx.resume().catch(() => {});
-  }
-  fetchAvatarSession();
-  setIsPaused(false);
-  setScreen('active');
-};
+  const goActive = () => { setIsPaused(false); setScreen('active'); };
   const cancelCountdownAndGoActive = () => { stopSpeaking(); goActive(); };
 
   return (
