@@ -1217,7 +1217,7 @@ export default function App() {
 
       {screen === 'active' && (
         <div className="sixth-sense-bg" style={{ ...shell, position: 'relative' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, marginBottom: '12px' }}>
+           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, marginBottom: '12px', paddingTop: 'min(42dvh, 300px)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.65)', border: '0.5px solid rgba(196,181,255,0.5)', borderRadius: '20px', padding: '5px 12px' }}>
                 <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: isPaused ? '#6b7280' : '#22c55e', animation: isPaused ? 'none' : 'blink 1.5s ease-in-out infinite' }} />
                 <span style={{ fontSize: '12px', fontWeight: 500, color: PURPLE }}>
@@ -1309,7 +1309,7 @@ export default function App() {
               setNewContactName('');
               setNewContactPhone('');
             } catch { setContactsFormError('Network error.'); }
-          }} style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '0.5px solid rgba(196,181,255,0.4)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          }} style={{ marginTop: '16px', paddingTop: '12px', paddingBottom: '24px', borderTop: '0.5px solid rgba(196,181,255,0.4)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {contactsFormError ? <p style={{ margin: 0, fontSize: '13px', color: '#f87171' }}>{contactsFormError}</p> : null}
             <input type="text" placeholder="Name" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} autoComplete="name" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
             <input type="tel" placeholder="Phone Number" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
