@@ -8,7 +8,10 @@ let db
 async function getDb() {
   console.log('MONGODB_URI:', process.env.MONGODB_URI)
   if (!db) {
-    client = new MongoClient(process.env.MONGODB_URI)
+    client = new MongoClient(process.env.MONGODB_URI, {
+    tls: true,
+    tlsAllowInvalidCertificates: true,
+  })
     await client.connect()
     db = client.db('sixthsense')
   }
