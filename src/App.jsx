@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import KaylaAvatar from './components/KaylaAvatar';
 
 const BG = '#0a0a0f';
 const BLUE = '#4a9eff';
@@ -9,7 +10,6 @@ const AUTO_UPDATE_INTERVAL_MS = 30_000;
 /** Ms after a voice command before another can run. */
 const VOICE_COMMAND_COOLDOWN_MS = 5000;
 const COUNTDOWN_SECONDS = 15;
-let isSpeaking = false;
 let currentAudioEl = null;
 let currentSpeechUrl = null;
 
@@ -222,9 +222,14 @@ function handleKaylaVoiceCommand(
 }
 
 export default function App() {
+  const kaylaRef = useRef(null);
+  const [avatarUrl, setAvatarUrl] = useState(null);
+  const [livekitUrl, setLivekitUrl] = useState(null);
+  const [livekitToken, setLivekitToken] = useState(null);
   const [screen, setScreen] = useState('launch');
   const [narration, setNarration] = useState('Path is clear.');
   const [isPaused, setIsPaused] = useState(false);
+  const isSpeakingRef = useRef(false);
   const [autoUpdate, setAutoUpdate] = useState(false);
   const [contactsList, setContactsList] = useState([]);
   const [contactsLoading, setContactsLoading] = useState(false);
@@ -244,6 +249,36 @@ export default function App() {
   const streamRef = useRef(null);
   const intervalRef = useRef(null);
   const analyzeFrameRef = useRef(null);
+
+  async function fetchAvatarSession() {
+    try {
+      const res = await fetch('http://localhost:3001/avatar/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      })
+      const data = await res.json()
+      setLivekitUrl(data.livekit_url)
+      setLivekitToken(data.livekit_client_token)
+    } catch (err) {
+      console.error('Avatar error:', err)
+    }
+  }
+
+  async function speakDescription(text) {
+    if (isSpeakingRef.current) return;
+    isSpeakingRef.current = true;
+    if (kaylaRef.current) {
+      kaylaRef.current.speak(text);
+    }
+    const duration = Math.max(3000, text.length * 60);
+    setTimeout(() => {
+      isSpeakingRef.current = false;
+    }, duration);
+}
+
+  useEffect(() => {
+    fetchAvatarSession()
+  }, [])
   const isPausedRef = useRef(isPaused);
   const lastVoiceCommandAtRef = useRef(0);
   const commandInProgressRef = useRef(false);
@@ -270,6 +305,24 @@ export default function App() {
     const stopFully = screen === 'launch' || screen === 'contacts';
 
     if (stopFully) {
+      setIsPaused(false);
+      setAutoUpdate(false);
+      stopElevenLabsPlayback();
+      setTtsUi({ speaking: false, source: null });
+      if (intervalRef.current != null) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+      const el = videoRef.current;
+      if (el) el.srcObject = null;
+      return undefined;
+    }
+
+    if (screen !== 'active') {
       setIsPaused(false);
       setAutoUpdate(false);
       stopElevenLabsPlayback();
@@ -665,8 +718,7 @@ export default function App() {
     padding: '20px 16px 24px',
     display: 'flex',
     flexDirection: 'column',
-    fontFamily:
-      'system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif',
+    fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif',
     WebkitFontSmoothing: 'antialiased',
   };
 
@@ -682,6 +734,9 @@ export default function App() {
 
   return (
     <>
+      <div style={{position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: '420px', zIndex: screen === 'active' ? 1 : -1, opacity: screen === 'active' ? 1 : 0, pointerEvents: screen === 'active' ? 'auto' : 'none' }}>
+        <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+      </div>
       <style>{`
         @keyframes sixthSenseSosPulse {
           0%, 100% {
@@ -706,72 +761,26 @@ export default function App() {
       {screen === 'launch' && (
         <div style={shell}>
           <header style={{ textAlign: 'center', marginTop: '8vh' }}>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: '28px',
-                fontWeight: 700,
-                color: '#fff',
-                letterSpacing: '-0.02em',
-              }}
-            >
+            <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, color: '#fff', letterSpacing: '-0.02em' }}>
               Sixth Sense
             </h1>
-            <p
-              style={{
-                margin: '10px 0 0',
-                fontSize: '15px',
-                color: '#9ca3af',
-              }}
-            >
+            <p style={{ margin: '10px 0 0', fontSize: '15px', color: '#9ca3af' }}>
               Your AI seeing companion
             </p>
           </header>
 
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '32px 0',
-            }}
-          >
-            <div
-              role="img"
-              aria-label="Avatar placeholder"
-              style={{
-                width: 'min(56vw, 220px)',
-                height: 'min(56vw, 220px)',
-                borderRadius: '50%',
-                border: `3px solid ${BLUE}`,
-                background: '#12121a',
-              }}
-            />
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
           </div>
 
           <button
             type="button"
             onClick={goActive}
-            style={{
-              width: '100%',
-              padding: '22px 20px',
-              fontSize: '22px',
-              fontWeight: 800,
-              letterSpacing: '0.06em',
-              color: '#fff',
-              background: BLUE,
-              border: 'none',
-              borderRadius: '14px',
-              cursor: 'pointer',
-              boxShadow: '0 8px 24px rgba(74, 158, 255, 0.35)',
-            }}
+            style={{ width: '100%', padding: '22px 20px', fontSize: '22px', fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: BLUE, border: 'none', borderRadius: '14px', cursor: 'pointer', boxShadow: '0 8px 24px rgba(74, 158, 255, 0.35)' }}
           >
             START
           </button>
         </div>
       )}
-
       {screen === 'active' && (
         <div style={{ ...shell, position: 'relative' }}>
           <button
@@ -927,50 +936,19 @@ export default function App() {
             </div>
           </div>
 
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '20px',
-              minHeight: 0,
-            }}
-          >
-            <div
-              role="img"
-              aria-label="Avatar placeholder"
-              style={{
-                width: 'min(52vw, 200px)',
-                height: 'min(52vw, 200px)',
-                borderRadius: '50%',
-                border: `3px solid ${BLUE}`,
-                background: '#12121a',
-              }}
-            />
-
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', minHeight: 0, paddingTop: '300px' }}>
             <div
               role="status"
               aria-live="polite"
               aria-atomic="true"
-              style={{
-                width: '100%',
-                maxWidth: '420px',
-                padding: '16px 18px',
-                borderRadius: '12px',
-                background: '#14141f',
-                border: '1px solid #1f1f2e',
-                color: '#fff',
-                fontSize: '16px',
-                lineHeight: 1.5,
-                textAlign: 'center',
-              }}
+              style={{ width: '100%', maxWidth: '420px', padding: '16px 18px', borderRadius: '12px', background: '#14141f', border: '1px solid #1f1f2e', color: '#fff', fontSize: '16px', lineHeight: 1.5, textAlign: 'center' }}
             >
               {narration}
             </div>
           </div>
 
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: 'auto', paddingTop: '8px' }}>
+            <button type="button" onClick={() => analyzeFrameRef.current?.()} style={{ padding: '14px 8px', fontSize: '14px', fontWeight: 600, color: '#fff', background: '#374151', border: 'none', borderRadius: '12px', cursor: 'pointer' }}>
           <div
             style={{
               display: 'grid',
