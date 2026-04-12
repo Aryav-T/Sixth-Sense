@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import KaylaAvatar from './components/KaylaAvatar';
 
-const BG = 'linear-gradient(160deg, #f5f3ff 0%, #ede8ff 45%, #ddd6ff 100%)';
+const BG = 'linear-gradient(160deg, #fdfcff 0%, #f5f0ff 40%, #ede6ff 100%)';
 const PURPLE = '#5b21b6';
 const NAVY = '#0f0a2e';
-const BLUE = '#4a6cf7';
+const ASK_TEXT = '#4c1d95';
 const ANALYZE_URL = 'http://localhost:3001/analyze';
 const CONTACTS_API_URL = 'http://localhost:3001/contacts';
 const CONTACTS_ALERT_URL = 'http://localhost:3001/contacts/alert';
@@ -463,6 +463,38 @@ export default function App() {
           0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
           50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
         }
+        .sixth-sense-bg {
+          position: relative;
+          overflow: hidden;
+        }
+        .sixth-sense-bg::before {
+          content: '';
+          position: absolute;
+          top: -80px;
+          left: -80px;
+          width: 260px;
+          height: 260px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(196,167,255,0.35), transparent 70%);
+          pointer-events: none;
+          z-index: 0;
+        }
+        .sixth-sense-bg::after {
+          content: '';
+          position: absolute;
+          bottom: -60px;
+          right: -60px;
+          width: 220px;
+          height: 220px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(255,200,230,0.25), transparent 70%);
+          pointer-events: none;
+          z-index: 0;
+        }
+        .sixth-sense-bg > * {
+          position: relative;
+          z-index: 1;
+        }
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
@@ -512,6 +544,7 @@ export default function App() {
 
       {screen === 'launch' && (
         <div
+          className="sixth-sense-bg"
           style={{
             minHeight: '100dvh',
             boxSizing: 'border-box',
@@ -745,10 +778,10 @@ export default function App() {
                 style={{
                   width: '100%',
                   height: '52px',
-                  background: NAVY,
+                  background: '#0f0a2e',
                   border: 'none',
                   borderRadius: '16px',
-                  color: '#fff',
+                  color: '#fdfcff',
                   fontSize: '16px',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -764,7 +797,7 @@ export default function App() {
       )}
 
       {screen === 'active' && (
-        <div style={{ ...shell, position: 'relative' }}>
+        <div className="sixth-sense-bg" style={{ ...shell, position: 'relative' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.65)', border: '0.5px solid rgba(196,181,255,0.5)', borderRadius: '20px', padding: '5px 12px' }}>
                 <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: isPaused ? '#6b7280' : '#22c55e', animation: isPaused ? 'none' : 'blink 1.5s ease-in-out infinite' }} />
@@ -808,29 +841,29 @@ export default function App() {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: 'auto', paddingTop: '16px', flexShrink: 0 }}>
-              <button type="button" onClick={() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: PURPLE, background: 'rgba(255,255,255,0.65)', border: '0.5px solid rgba(196,181,255,0.5)', borderRadius: '14px', cursor: 'pointer' }}>Ask</button>
-              <button type="button" onClick={() => { if (isPaused) { setIsPaused(false); queueMicrotask(() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })); } else { setIsPaused(true); stopSpeaking(); } }} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: '#fff', background: '#dc2626', border: 'none', borderRadius: '14px', cursor: 'pointer' }}>{isPaused ? 'Resume' : 'Pause'}</button>
-              <button type="button" onClick={() => setScreen('sos')} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: '#fff', background: NAVY, border: 'none', borderRadius: '14px', cursor: 'pointer' }}>SOS</button>
+              <button type="button" onClick={() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: ASK_TEXT, background: 'rgba(255,255,255,0.6)', border: '0.5px solid #c4b5fd', borderRadius: '14px', cursor: 'pointer' }}>Ask</button>
+              <button type="button" onClick={() => { if (isPaused) { setIsPaused(false); queueMicrotask(() => analyzeFrameRef.current?.({ updateNarration: true, speechSource: 'triggered' })); } else { setIsPaused(true); stopSpeaking(); } }} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: '#fdfcff', background: '#dc2626', border: 'none', borderRadius: '14px', cursor: 'pointer' }}>{isPaused ? 'Resume' : 'Pause'}</button>
+              <button type="button" onClick={() => setScreen('sos')} style={{ height: '48px', fontSize: '14px', fontWeight: 600, color: '#fdfcff', background: '#0f0a2e', border: 'none', borderRadius: '14px', cursor: 'pointer' }}>SOS</button>
             </div>
           </div>
       )}
 
       {screen === 'contacts' && (
-        <div style={shell}>
+        <div className="sixth-sense-bg" style={shell}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-            <button type="button" aria-label="Back to active screen" onClick={() => setScreen('active')} style={{ flexShrink: 0, width: '40px', height: '40px', border: '1px solid #2a2a38', borderRadius: '10px', background: '#14141f', color: '#fff', fontSize: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>←</button>
-            <h1 style={{ margin: 0, flex: 1, fontSize: '20px', fontWeight: 700, color: '#fff', textAlign: 'center' }}>Emergency Contacts</h1>
+            <button type="button" aria-label="Back to active screen" onClick={() => setScreen('active')} style={{ flexShrink: 0, width: '40px', height: '40px', border: '0.5px solid rgba(196,181,255,0.4)', borderRadius: '10px', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY, fontSize: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>←</button>
+            <h1 style={{ margin: 0, flex: 1, fontSize: '20px', fontWeight: 700, color: NAVY, textAlign: 'center' }}>Emergency Contacts</h1>
             <span style={{ width: '40px', flexShrink: 0 }} aria-hidden />
           </div>
           {contactsLoading ? (
-            <p style={{ color: '#9ca3af', textAlign: 'center', margin: '24px 0' }}>Loading…</p>
+            <p style={{ color: '#7c6fa0', textAlign: 'center', margin: '24px 0' }}>Loading…</p>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, minHeight: 0, overflowY: 'auto', marginBottom: '16px' }}>
               {contactsList.map((c, index) => (
-                <li key={`${c.name}-${c.phone}-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '12px', background: '#14141f', border: '1px solid #1f1f2e' }}>
+                <li key={`${c.name}-${c.phone}-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '16px', fontWeight: 600, color: '#fff' }}>{c.name}</div>
-                    <div style={{ fontSize: '14px', color: '#9ca3af', marginTop: '4px' }}>{c.phone}</div>
+                    <div style={{ fontSize: '16px', fontWeight: 600, color: NAVY }}>{c.name}</div>
+                    <div style={{ fontSize: '14px', color: '#7c6fa0', marginTop: '4px' }}>{c.phone}</div>
                   </div>
                   <button type="button" aria-label={`Delete ${c.name}`} onClick={async () => {
                     try {
@@ -838,7 +871,7 @@ export default function App() {
                       const data = await res.json().catch(() => ({}));
                       if (res.ok && Array.isArray(data.contacts)) setContactsList(data.contacts.slice(0, 4));
                     } catch { }
-                  }} style={{ flexShrink: 0, padding: '8px 12px', fontSize: '13px', fontWeight: 600, color: '#fff', background: '#dc2626', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>Delete</button>
+                  }} style={{ flexShrink: 0, padding: '8px 12px', fontSize: '13px', fontWeight: 600, color: '#fdfcff', background: '#dc2626', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>Delete</button>
                 </li>
               ))}
             </ul>
@@ -857,53 +890,53 @@ export default function App() {
               setNewContactName('');
               setNewContactPhone('');
             } catch { setContactsFormError('Network error.'); }
-          }} style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #1f1f2e', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          }} style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '0.5px solid rgba(196,181,255,0.4)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {contactsFormError ? <p style={{ margin: 0, fontSize: '13px', color: '#f87171' }}>{contactsFormError}</p> : null}
-            <input type="text" placeholder="Name" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} autoComplete="name" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '1px solid #2a2a38', background: '#12121a', color: '#fff' }} />
-            <input type="tel" placeholder="Phone Number" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '1px solid #2a2a38', background: '#12121a', color: '#fff' }} />
-            <button type="submit" style={{ padding: '14px 16px', fontSize: '15px', fontWeight: 600, color: '#fff', background: BLUE, border: 'none', borderRadius: '12px', cursor: 'pointer' }}>Add</button>
+            <input type="text" placeholder="Name" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} autoComplete="name" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
+            <input type="tel" placeholder="Phone Number" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} autoComplete="tel" style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: '16px', borderRadius: '10px', border: '0.5px solid rgba(196,181,255,0.4)', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', color: NAVY }} />
+            <button type="submit" style={{ padding: '14px 16px', fontSize: '15px', fontWeight: 600, color: '#fdfcff', background: '#0f0a2e', border: 'none', borderRadius: '12px', cursor: 'pointer' }}>Add</button>
           </form>
         </div>
       )}
 
       {screen === 'sos' && (
-        <div style={{ minHeight: '100dvh', background: 'linear-gradient(170deg, #fff5f5 0%, #fee2e2 60%, #fecaca 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', padding: '24px 24px 40px', fontFamily: '-apple-system, system-ui, sans-serif' }}>
+        <div className="sixth-sense-bg" style={{ minHeight: '100dvh', background: BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', padding: '24px 24px 40px', fontFamily: '-apple-system, system-ui, sans-serif', color: NAVY }}>
           <div aria-hidden style={{ fontSize: '64px', animation: 'sixthSenseSosPulse 1.2s ease-in-out infinite' }}>📞</div>
           <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 700, color: '#dc2626', textAlign: 'center' }}>Calling 911</h1>
           <div aria-live="polite" style={{ fontSize: '64px', fontWeight: 800, color: '#dc2626', fontVariantNumeric: 'tabular-nums' }}>
             {sosSecondsLeft != null ? sosSecondsLeft : COUNTDOWN_SECONDS}
           </div>
-          <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '180px', height: '180px', background: '#dc2626', border: 'none', borderRadius: '50%', color: '#fff', fontSize: '20px', fontWeight: 800, cursor: 'pointer', letterSpacing: '1px', boxShadow: '0 8px 32px rgba(220,38,38,0.4)' }}>
+          <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '180px', height: '180px', background: '#dc2626', border: 'none', borderRadius: '50%', color: '#fdfcff', fontSize: '20px', fontWeight: 800, cursor: 'pointer', letterSpacing: '1px', boxShadow: '0 8px 32px rgba(220,38,38,0.4)' }}>
             CANCEL
           </button>
-          <div style={{ background: 'rgba(255,255,255,0.7)', border: '0.5px solid rgba(252,165,165,0.5)', borderRadius: '12px', padding: '10px 16px', fontSize: '13px', color: '#991b1b', textAlign: 'center' }}>
+          <div style={{ background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)', borderRadius: '12px', padding: '10px 16px', fontSize: '13px', color: NAVY, textAlign: 'center' }}>
             Say "Hey Kayla cancel" to stop
           </div>
         </div>
       )}
 
       {screen === 'help' && (
-        <div style={{ minHeight: '100dvh', background: 'linear-gradient(170deg, #fff5f5 0%, #fee2e2 60%, #fecaca 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', padding: '24px 24px 40px', fontFamily: '-apple-system, system-ui, sans-serif' }}>
-          <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: '#991b1b', textAlign: 'center', maxWidth: '280px', lineHeight: 1.3 }}>Contacting Emergency Contacts</h2>
+        <div className="sixth-sense-bg" style={{ minHeight: '100dvh', background: BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', padding: '24px 24px 40px', fontFamily: '-apple-system, system-ui, sans-serif', color: NAVY }}>
+          <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: NAVY, textAlign: 'center', maxWidth: '280px', lineHeight: 1.3 }}>Contacting Emergency Contacts</h2>
           <div aria-live="polite" style={{ fontSize: '64px', fontWeight: 800, color: '#dc2626', fontVariantNumeric: 'tabular-nums' }}>
             {helpSecondsLeft != null ? helpSecondsLeft : COUNTDOWN_SECONDS}
           </div>
           {helpContactsLoading ? (
-            <p style={{ color: '#991b1b', margin: 0 }}>Loading contacts…</p>
+            <p style={{ color: '#7c6fa0', margin: 0 }}>Loading contacts…</p>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, width: '100%', maxWidth: '320px', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '200px', overflowY: 'auto' }}>
               {helpContactsList.map((c, index) => (
-                <li key={`${c.name}-${index}`} style={{ padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.7)', border: '0.5px solid rgba(252,165,165,0.5)' }}>
-                  <div style={{ fontSize: '15px', fontWeight: 600, color: '#7f1d1d' }}>{c.name}</div>
-                  <div style={{ fontSize: '13px', color: '#991b1b', marginTop: '2px' }}>{c.phone}</div>
+                <li key={`${c.name}-${index}`} style={{ padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)' }}>
+                  <div style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>{c.name}</div>
+                  <div style={{ fontSize: '13px', color: '#7c6fa0', marginTop: '2px' }}>{c.phone}</div>
                 </li>
               ))}
             </ul>
           )}
-          <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '180px', height: '180px', background: '#dc2626', border: 'none', borderRadius: '50%', color: '#fff', fontSize: '20px', fontWeight: 800, cursor: 'pointer', letterSpacing: '1px', boxShadow: '0 8px 32px rgba(220,38,38,0.4)' }}>
+          <button type="button" onClick={cancelCountdownAndGoActive} style={{ width: '180px', height: '180px', background: '#dc2626', border: 'none', borderRadius: '50%', color: '#fdfcff', fontSize: '20px', fontWeight: 800, cursor: 'pointer', letterSpacing: '1px', boxShadow: '0 8px 32px rgba(220,38,38,0.4)' }}>
             CANCEL
           </button>
-          <div style={{ background: 'rgba(255,255,255,0.7)', border: '0.5px solid rgba(252,165,165,0.5)', borderRadius: '12px', padding: '10px 16px', fontSize: '13px', color: '#991b1b', textAlign: 'center' }}>
+          <div style={{ background: 'rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)', border: '0.5px solid rgba(196,181,255,0.4)', borderRadius: '12px', padding: '10px 16px', fontSize: '13px', color: NAVY, textAlign: 'center' }}>
             Say "Hey Kayla cancel" to stop
           </div>
         </div>
