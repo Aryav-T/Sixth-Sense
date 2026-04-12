@@ -26,6 +26,12 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }
         if (!livekitUrl || !livekitToken) return;
         const room = new Room();
         roomRef.current = room;
+        document.addEventListener('click', () => {
+            if (window.AudioContext || window.webkitAudioContext) {
+              const ctx = new (window.AudioContext || window.webkitAudioContext)();
+              ctx.resume();
+            }
+          }, { once: true });
         room.on(RoomEvent.TrackSubscribed, (track) => {
             if (track.kind === Track.Kind.Video) {
                 track.attach(videoRef.current);
