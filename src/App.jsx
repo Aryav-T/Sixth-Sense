@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import KaylaAvatar from './components/KaylaAvatar';
 
-const BG = 'linear-gradient(160deg, #fdfcff 0%, #f5f0ff 40%, #ede6ff 100%)';
+const BG = 'linear-gradient(165deg, #f5f0ff 0%, #e8deff 32%, #d8c9fc 58%, #c9b8f5 82%, #bfb0ef 100%)';
 const PURPLE = '#5b21b6';
 const NAVY = '#0f0a2e';
 const ASK_TEXT = '#4c1d95';
@@ -49,43 +49,44 @@ function shouldApplyNarration(opts, isPaused) {
   return opts.updateNarration === true || !isPaused;
 }
 
-/** Launch hero: arch window frame; dashed rings are 1.45× and 1.6× frame width. */
-const LAUNCH_KAYLA_OUTER_W = 150;
-const LAUNCH_KAYLA_OUTER_H = 200;
-const LAUNCH_KAYLA_OUTER_RADIUS = '80px 80px 20px 20px';
-const LAUNCH_KAYLA_INNER_RADIUS = '78px 78px 18px 18px';
-const LAUNCH_KAYLA_PAD = 2;
-const LAUNCH_RING_OUTER = Math.round(1.6 * LAUNCH_KAYLA_OUTER_W);
-const LAUNCH_RING_INNER = Math.round(1.45 * LAUNCH_KAYLA_OUTER_W);
-const LAUNCH_AVATAR_ZONE_H = 300;
+/** Launch hero: circular frame; ring diameters 1.45× and 1.6× avatar diameter. */
+const LAUNCH_KAYLA_DIAM = 200;
+const LAUNCH_KAYLA_OUTER_W = LAUNCH_KAYLA_DIAM;
+const LAUNCH_KAYLA_OUTER_H = LAUNCH_KAYLA_DIAM;
+const LAUNCH_KAYLA_OUTER_RADIUS = '50%';
+const LAUNCH_KAYLA_INNER_RADIUS = '50%';
+const LAUNCH_KAYLA_PAD = 3;
+const LAUNCH_RING_OUTER = Math.round(1.6 * LAUNCH_KAYLA_DIAM);
+const LAUNCH_RING_INNER = Math.round(1.45 * LAUNCH_KAYLA_DIAM);
+const LAUNCH_AVATAR_ZONE_H = LAUNCH_RING_OUTER + 40;
 
 function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false }) {
   const z = compact
     ? {
         minHeight: '100%',
         perspective: '720px',
-        deckW: Math.round(0.92 * LAUNCH_KAYLA_OUTER_W),
-        deckH: 28,
-        deckBottom: '5%',
-        holo: Math.min(320, Math.round(LAUNCH_RING_OUTER * 1.06)),
-        glowW: Math.round(0.48 * LAUNCH_KAYLA_OUTER_W),
-        glowH: Math.round(0.55 * LAUNCH_KAYLA_OUTER_H),
-        glowBg: 'linear-gradient(145deg, rgba(230,220,255,0.5), rgba(196,167,255,0.18))',
+        deckW: Math.round(0.95 * LAUNCH_KAYLA_DIAM),
+        deckH: 32,
+        deckBottom: '4%',
+        holo: Math.min(360, Math.round(LAUNCH_RING_OUTER * 1.05)),
+        glowW: Math.round(0.88 * LAUNCH_KAYLA_DIAM),
+        glowH: Math.round(0.88 * LAUNCH_KAYLA_DIAM),
+        glowBg: 'linear-gradient(145deg, rgba(210,195,255,0.55), rgba(167,139,250,0.22))',
         ringOuter: LAUNCH_RING_OUTER,
         ringOuterBorder: '1px dashed rgba(196,167,255,0.32)',
         ringInner: LAUNCH_RING_INNER,
         ringInnerBorder: '1.5px dashed rgba(139,92,246,0.38)',
-        orbTop: '-5px',
-        orbSize: 10,
-        orbML: '-5px',
-        frameMaxW: LAUNCH_KAYLA_OUTER_W - LAUNCH_KAYLA_PAD * 2,
-        frameMaxH: LAUNCH_KAYLA_OUTER_H - LAUNCH_KAYLA_PAD * 2,
-        translateZ: 20,
+        orbTop: '-6px',
+        orbSize: 11,
+        orbML: '-5.5px',
+        frameMaxW: LAUNCH_KAYLA_DIAM - LAUNCH_KAYLA_PAD * 2,
+        frameMaxH: LAUNCH_KAYLA_DIAM - LAUNCH_KAYLA_PAD * 2,
+        translateZ: 24,
         outerRadius: LAUNCH_KAYLA_OUTER_RADIUS,
         pad: LAUNCH_KAYLA_PAD,
-        frameBg: 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(252,250,255,0.78))',
+        frameBg: 'linear-gradient(160deg, rgba(255,255,255,0.98), rgba(245,238,255,0.9), rgba(230,216,255,0.82))',
         frameShadow:
-          '0 1px 0 rgba(255,255,255,0.65) inset, 0 6px 18px -10px rgba(15,10,46,0.15), 0 0 0 0.5px rgba(124,58,237,0.28)',
+          '0 2px 0 rgba(255,255,255,0.75) inset, 0 10px 28px -12px rgba(15,10,46,0.2), 0 0 0 0.5px rgba(124,58,237,0.35)',
         innerRadius: LAUNCH_KAYLA_INNER_RADIUS,
         tagBottom: { bottom: '6px', left: '4px', padding: '7px 11px', maxW: 'min(200px, 88vw)', br: 12 },
         tagBodyFs: 12,
@@ -251,12 +252,19 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
           zIndex: 2,
           width: '100%',
           height: '100%',
-          maxWidth: `${z.frameMaxW}px`,
-          maxHeight: `${z.frameMaxH}px`,
+          maxWidth: `${z.frameMaxW + z.pad * 2}px`,
+          maxHeight: `${z.frameMaxH + z.pad * 2}px`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           transformStyle: 'preserve-3d',
+          ...(compact
+            ? {
+                width: `${z.frameMaxW + z.pad * 2}px`,
+                height: `${z.frameMaxH + z.pad * 2}px`,
+                flexShrink: 0,
+              }
+            : {}),
         }}
       >
         <div
@@ -267,6 +275,14 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
             padding: `${z.pad}px`,
             background: z.frameBg,
             boxShadow: z.frameShadow,
+            boxSizing: 'border-box',
+            ...(compact
+              ? {
+                  width: `${z.frameMaxW + z.pad * 2}px`,
+                  height: `${z.frameMaxH + z.pad * 2}px`,
+                  flexShrink: 0,
+                }
+              : {}),
           }}
         >
           <div
@@ -274,19 +290,36 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
               borderRadius: z.innerRadius,
               overflow: 'hidden',
               background: 'transparent',
-              boxShadow: '0 0 0 1px rgba(255,255,255,0.2) inset',
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.25) inset',
+              ...(compact
+                ? {
+                    width: `${z.frameMaxW}px`,
+                    height: `${z.frameMaxH}px`,
+                  }
+                : {}),
             }}
           >
             <KaylaAvatar
               ref={avatarRef}
               livekitUrl={livekitUrl}
               livekitToken={livekitToken}
-              videoStyle={{
-                animation: 'float3d 5.5s ease-in-out infinite',
-                borderRadius: z.innerRadius,
-                transformStyle: 'preserve-3d',
-                filter: 'saturate(1.05) contrast(1.03)',
-              }}
+              videoStyle={
+                compact
+                  ? {
+                      animation: 'float3dLaunch 5s ease-in-out infinite',
+                      borderRadius: '50%',
+                      transformStyle: 'preserve-3d',
+                      objectFit: 'cover',
+                      objectPosition: 'center center',
+                      filter: 'saturate(1.08) contrast(1.04)',
+                    }
+                  : {
+                      animation: 'float3d 5.5s ease-in-out infinite',
+                      borderRadius: z.innerRadius,
+                      transformStyle: 'preserve-3d',
+                      filter: 'saturate(1.05) contrast(1.03)',
+                    }
+              }
             />
           </div>
         </div>
@@ -296,9 +329,9 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
           <div
             style={{
               position: 'absolute',
-              bottom: 0,
+              bottom: '-4px',
               left: '50%',
-              transform: 'translateX(-120%)',
+              transform: 'translateX(-178%)',
               zIndex: 3,
             }}
           >
@@ -342,9 +375,9 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
           <div
             style={{
               position: 'absolute',
-              top: '20px',
+              top: '28px',
               right: '50%',
-              transform: 'translateX(130%)',
+              transform: 'translateX(188%)',
               zIndex: 3,
             }}
           >
@@ -876,6 +909,10 @@ export default function App() {
           0%, 100% { transform: translateY(0px) translateZ(0px) rotateX(1deg) scale(1); }
           50% { transform: translateY(-10px) translateZ(12px) rotateX(-2deg) scale(1.02); }
         }
+        @keyframes float3dLaunch {
+          0%, 100% { transform: translateY(0px) translateZ(0px) rotateX(2deg) scale(1); }
+          50% { transform: translateY(-18px) translateZ(22px) rotateX(-4deg) scale(1.06); }
+        }
         @keyframes holoSweep {
           0% { transform: rotate(0deg) scale(1); opacity: 0.35; }
           50% { opacity: 0.65; }
@@ -928,10 +965,10 @@ export default function App() {
           position: absolute;
           top: -80px;
           left: -80px;
-          width: 260px;
-          height: 260px;
+          width: 280px;
+          height: 280px;
           border-radius: 50%;
-          background: radial-gradient(circle, rgba(196,167,255,0.35), transparent 70%);
+          background: radial-gradient(circle, rgba(167,139,250,0.48), rgba(196,167,255,0.2) 45%, transparent 72%);
           pointer-events: none;
           z-index: 0;
         }
@@ -940,10 +977,10 @@ export default function App() {
           position: absolute;
           bottom: -60px;
           right: -60px;
-          width: 220px;
-          height: 220px;
+          width: 240px;
+          height: 240px;
           border-radius: 50%;
-          background: radial-gradient(circle, rgba(255,200,230,0.25), transparent 70%);
+          background: radial-gradient(circle, rgba(139,92,246,0.22), rgba(255,200,230,0.18) 50%, transparent 70%);
           pointer-events: none;
           z-index: 0;
         }
@@ -1103,7 +1140,19 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ flexShrink: 0, width: '100%', maxWidth: '420px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div
+            style={{
+              flex: 1,
+              width: '100%',
+              maxWidth: '420px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 0,
+              gap: '4px',
+            }}
+          >
             <div
               style={{
                 position: 'relative',
@@ -1112,7 +1161,7 @@ export default function App() {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginTop: '8px',
+                marginTop: 0,
                 overflow: 'visible',
               }}
             >
@@ -1136,7 +1185,7 @@ export default function App() {
             <div
               style={{
                 width: '100%',
-                padding: '8px 20px max(10px, env(safe-area-inset-bottom, 0px))',
+                padding: '4px 20px max(8px, env(safe-area-inset-bottom, 0px))',
                 boxSizing: 'border-box',
                 display: 'flex',
                 flexDirection: 'column',
