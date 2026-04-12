@@ -1,7 +1,7 @@
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }, ref) {
+const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken, videoStyle = {} }, ref) {
   const videoRef = useRef(null);
   const audioRef = useRef(null);
   const roomRef = useRef(null);
@@ -68,6 +68,7 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }
         overflow: 'hidden',
         position: 'relative',
         borderRadius: '0',
+        background: 'transparent',
       }}
     >
       <video
@@ -80,6 +81,8 @@ const KaylaAvatar = forwardRef(function KaylaAvatar({ livekitUrl, livekitToken }
           objectFit: 'cover',
           display: 'block',
           borderRadius: '0',
+          background: 'transparent',
+          ...videoStyle,
         }}
       />
       <audio ref={audioRef} autoPlay playsInline controls style={{ display: 'none' }} />

@@ -49,6 +49,142 @@ function shouldApplyNarration(opts, isPaused) {
   return opts.updateNarration === true || !isPaused;
 }
 
+function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '160px',
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          width: '160px',
+          height: '180px',
+          background: 'linear-gradient(145deg, rgba(196,167,255,0.6), rgba(139,92,246,0.4))',
+          borderRadius: '50% 50% 40% 40%',
+          filter: 'blur(24px)',
+          animation: 'glowPulse 3s ease-in-out infinite',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          margin: 'auto',
+          width: '215px',
+          height: '215px',
+          borderRadius: '50%',
+          border: '1px dashed rgba(196,167,255,0.25)',
+          animation: 'spin2 18s linear infinite',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          margin: 'auto',
+          width: '195px',
+          height: '195px',
+          borderRadius: '50%',
+          border: '1.5px dashed rgba(139,92,246,0.35)',
+          animation: 'spin1 12s linear infinite',
+          zIndex: 1,
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            top: '-5px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '10px',
+            height: '10px',
+            borderRadius: '50%',
+            background: '#7c3aed',
+            boxShadow: '0 0 8px rgba(124,58,237,0.8)',
+          }}
+        />
+      </div>
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          width: '100%',
+          height: '100%',
+          maxWidth: '220px',
+          maxHeight: '280px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <KaylaAvatar
+          ref={avatarRef}
+          livekitUrl={livekitUrl}
+          livekitToken={livekitToken}
+          videoStyle={{ animation: 'float3 6s ease-in-out infinite' }}
+        />
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '8px',
+          zIndex: 3,
+          background: 'rgba(255,255,255,0.88)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderRadius: '14px',
+          padding: '10px 14px',
+          boxShadow: '0 8px 24px rgba(109,40,217,0.2)',
+          border: '0.5px solid rgba(196,181,255,0.35)',
+          animation: 'tagFloat 4s ease-in-out infinite',
+          maxWidth: 'min(200px, 55%)',
+        }}
+      >
+        <div style={{ fontSize: '10px', fontWeight: 700, color: '#7c3aed', letterSpacing: '0.06em' }}>KAYLA SAYS</div>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: NAVY, marginTop: '4px' }}>Hi! I am Kayla</div>
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          top: '8px',
+          right: '8px',
+          zIndex: 3,
+          background: 'linear-gradient(135deg, rgba(91,33,182,0.9), rgba(124,58,237,0.85))',
+          borderRadius: '12px',
+          padding: '8px 12px',
+          animation: 'tagFloat2 5s ease-in-out infinite',
+          boxShadow: '0 4px 16px rgba(91,33,182,0.35)',
+        }}
+      >
+        <span style={{ fontSize: '12px', fontWeight: 700, color: '#fdfcff' }}>AI Vision</span>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const kaylaRef = useRef(null);
   const [livekitUrl, setLivekitUrl] = useState(null);
@@ -463,6 +599,52 @@ export default function App() {
           0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
           50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
         }
+        @keyframes spin1 {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes spin2 {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(-360deg); }
+        }
+        @keyframes float3 {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes wave {
+          0%, 100% { height: 6px; }
+          25% { height: 14px; }
+          50% { height: 10px; }
+          75% { height: 18px; }
+        }
+        @keyframes wave2 {
+          0%, 100% { height: 10px; }
+          25% { height: 6px; }
+          50% { height: 16px; }
+          75% { height: 8px; }
+        }
+        @keyframes wave3 {
+          0%, 100% { height: 14px; }
+          25% { height: 8px; }
+          50% { height: 6px; }
+          75% { height: 12px; }
+        }
+        @keyframes orbpulse {
+          0%, 100% { opacity: 0.45; transform: scale(1); }
+          50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        @keyframes glowPulse {
+          0%, 100% { opacity: 0.3; }
+          50% { opacity: 0.6; }
+        }
+        @keyframes tagFloat {
+          0%, 100% { transform: translateY(0px) rotate(-2deg); }
+          50% { transform: translateY(-5px) rotate(-2deg); }
+        }
+        @keyframes tagFloat2 {
+          0%, 100% { transform: translateY(0px) rotate(2deg); }
+          50% { transform: translateY(-7px) rotate(2deg); }
+        }
         .sixth-sense-bg {
           position: relative;
           overflow: hidden;
@@ -512,15 +694,19 @@ export default function App() {
             minHeight: '200px',
             zIndex: 2,
             pointerEvents: 'auto',
-            overflow: 'hidden',
+            overflow: 'visible',
             boxSizing: 'border-box',
             borderRadius: '28px 28px 0 0',
             background: 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)',
             border: '3px solid rgba(255,255,255,0.85)',
             boxShadow: '0 8px 32px rgba(91,33,182,0.18)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '8px',
           }}
         >
-          <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+          <KaylaAvatarStage avatarRef={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
         </div>
       )}
 
@@ -723,41 +909,7 @@ export default function App() {
                   zIndex: 1,
                 }}
               >
-                <KaylaAvatar ref={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '12px',
-                    right: '12px',
-                    background: 'white',
-                    borderRadius: '999px',
-                    padding: '6px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: NAVY,
-                    zIndex: 2,
-                  }}
-                >
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e' }} />
-                  Live
-                </div>
-                <div
-                  style={{
-                    position: 'absolute',
-                    bottom: '20px',
-                    left: '16px',
-                    background: 'white',
-                    borderRadius: '16px',
-                    padding: '10px 16px',
-                    zIndex: 2,
-                  }}
-                >
-                  <div style={{ fontSize: '11px', color: '#7c3aed', fontWeight: 600, marginBottom: '4px' }}>Kayla says</div>
-                  <div style={{ fontSize: '15px', fontWeight: 700, color: NAVY }}>Hi! I'm Kayla 👋</div>
-                </div>
+                <KaylaAvatarStage avatarRef={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
               </div>
             </div>
 
