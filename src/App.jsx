@@ -960,6 +960,151 @@ export default function App() {
         .sixth-sense-bg.sixth-sense-bg--launch {
           overflow: visible;
         }
+        .granny {
+          position: relative;
+          width: 120px;
+          margin: 0 auto;
+          animation: ladySway 3.2s ease-in-out infinite;
+          transform-origin: center bottom;
+        }
+        .granny-head {
+          width: 48px;
+          height: 44px;
+          background: #f0c4b2;
+          border-radius: 50%;
+          margin: 0 auto;
+          position: relative;
+          z-index: 2;
+        }
+        .granny-hair {
+          width: 52px;
+          height: 40px;
+          background: #d8d2dc;
+          border-radius: 50%;
+          position: absolute;
+          top: -10px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 3;
+        }
+        .granny-bun {
+          width: 28px;
+          height: 28px;
+          background: #c4c0ca;
+          border-radius: 50%;
+          position: absolute;
+          top: -8px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 4;
+        }
+        .granny-eye-left, .granny-eye-right {
+          width: 7px;
+          height: 8px;
+          background: #4c1d95;
+          border-radius: 50%;
+          position: absolute;
+          top: 18px;
+          z-index: 5;
+        }
+        .granny-eye-left { left: 10px; }
+        .granny-eye-right { right: 10px; }
+        .granny-smile {
+          width: 20px;
+          height: 10px;
+          border-bottom: 2px solid #b87a6a;
+          border-radius: 0 0 50% 50%;
+          position: absolute;
+          bottom: 8px;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+        .granny-body {
+          width: 70px;
+          height: 110px;
+          background: linear-gradient(135deg, #c4b5fd, #7c3aed, #5b21b6);
+          border-radius: 35px 35px 30px 30px;
+          margin: -6px auto 0;
+          position: relative;
+          z-index: 1;
+        }
+        .granny-arm-left {
+          width: 18px;
+          height: 50px;
+          background: #f0c4b2;
+          border-radius: 10px;
+          position: absolute;
+          top: 10px;
+          left: -12px;
+          transform: rotate(15deg);
+        }
+        .granny-foot-left, .granny-foot-right {
+          width: 26px;
+          height: 20px;
+          background: #4c1d95;
+          border-radius: 10px;
+          position: absolute;
+          bottom: -10px;
+        }
+        .granny-foot-left { left: 8px; }
+        .granny-foot-right { right: 8px; }
+        .granny-cane {
+          width: 4px;
+          height: 120px;
+          background: #f5f5f5;
+          border-radius: 2px;
+          position: absolute;
+          bottom: -10px;
+          right: -30px;
+          transform: rotate(20deg);
+          transform-origin: top center;
+          animation: caneTap 2.5s ease-in-out infinite;
+        }
+        .granny-cane::after {
+          content: '';
+          width: 10px;
+          height: 10px;
+          background: #374151;
+          border-radius: 50%;
+          position: absolute;
+          bottom: -5px;
+          left: -3px;
+        }
+        .granny-ring {
+          position: absolute;
+          border-radius: 50%;
+          border: 1.5px dashed rgba(124,58,237,0.4);
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          animation: sensePulse 4s ease-in-out infinite;
+          pointer-events: none;
+        }
+        .granny-ring-1 { width: 180px; height: 180px; }
+        .granny-ring-2 { width: 230px; height: 230px; animation-delay: 0.8s; }
+        .granny-glow {
+          width: 160px;
+          height: 160px;
+          background: radial-gradient(circle, rgba(124,58,237,0.18), transparent 70%);
+          border-radius: 50%;
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          pointer-events: none;
+        }
+        @keyframes ladySway {
+          0%, 100% { transform: rotate(-1.5deg) translateY(0px); }
+          50% { transform: rotate(1.5deg) translateY(-4px); }
+        }
+        @keyframes caneTap {
+          0%, 100% { transform: rotate(20deg); }
+          50% { transform: rotate(25deg); }
+        }
+        @keyframes sensePulse {
+          0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(1); }
+          50% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.07); }
+        }
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
@@ -1095,36 +1240,27 @@ export default function App() {
               minHeight: 0,
               gap: '4px',
             }}
-          >
-            <div
-              style={{
-                position: 'relative',
-                width: '100%',
-                height: `${LAUNCH_AVATAR_ZONE_H}px`,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 0,
-                transform: 'translateY(-20px)',
-                overflow: 'visible',
-              }}
-            >
-              <div
-                style={{
-                  position: 'relative',
-                  width: `${LAUNCH_KAYLA_OUTER_W}px`,
-                  height: `${LAUNCH_KAYLA_OUTER_H}px`,
-                  borderRadius: LAUNCH_KAYLA_OUTER_RADIUS,
-                  overflow: 'visible',
-                  background: 'transparent',
-                  border: 'none',
-                  boxShadow: 'none',
-                  zIndex: 1,
-                }}
-              >
-                <div style={{ width: '100%', height: '100%', background: 'rgba(124,58,237,0.15)', borderRadius: 'inherit' }} />
-              </div>
-            </div>
+          ><div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '300px' }}>
+  <div className="granny-glow"></div>
+  <div className="granny-ring granny-ring-1"></div>
+  <div className="granny-ring granny-ring-2"></div>
+  <div className="granny">
+    <div className="granny-head">
+      <div className="granny-hair">
+        <div className="granny-bun"></div>
+      </div>
+      <div className="granny-eye-left"></div>
+      <div className="granny-eye-right"></div>
+      <div className="granny-smile"></div>
+    </div>
+    <div className="granny-body">
+      <div className="granny-arm-left"></div>
+      <div className="granny-foot-left"></div>
+      <div className="granny-foot-right"></div>
+      <div className="granny-cane"></div>
+    </div>
+  </div>
+</div>
 
             <div
               style={{
