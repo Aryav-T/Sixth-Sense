@@ -12,12 +12,26 @@ router.get('/', (req, res) => {
   res.json({ contacts })
 })
 
+const MAX_CONTACTS = 4
+
 router.post('/', (req, res) => {
   const { name, phone, email } = req.body
   if (!name || !phone) {
     return res.status(400).json({ error: 'Name and phone required' })
   }
-  contacts.push({ name, phone, email })
+  if (contacts.length >= MAX_CONTACTS) {
+    return res.status(400).json({ error: 'Maximum 4 contacts' })
+  }
+  contacts.push({ name, phone, email: email ?? '' })
+  res.json({ success: true, contacts })
+})
+
+router.delete('/:index', (req, res) => {
+  const i = parseInt(req.params.index, 10)
+  if (Number.isNaN(i) || i < 0 || i >= contacts.length) {
+    return res.status(400).json({ error: 'Invalid index' })
+  }
+  contacts.splice(i, 1)
   res.json({ success: true, contacts })
 })
 
