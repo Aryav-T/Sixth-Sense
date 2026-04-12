@@ -49,19 +49,20 @@ function shouldApplyNarration(opts, isPaused) {
   return opts.updateNarration === true || !isPaused;
 }
 
-/** Launch hero: pill width defines “diameter”; dashed rings are 1.45× and 1.6× that width. */
-const LAUNCH_KAYLA_OUTER_W = 168;
-const LAUNCH_KAYLA_OUTER_H = Math.round((135 / 110) * LAUNCH_KAYLA_OUTER_W);
+/** Launch hero: arch window frame; dashed rings are 1.45× and 1.6× frame width. */
+const LAUNCH_KAYLA_OUTER_W = 150;
+const LAUNCH_KAYLA_OUTER_H = 200;
+const LAUNCH_KAYLA_OUTER_RADIUS = '80px 80px 20px 20px';
+const LAUNCH_KAYLA_INNER_RADIUS = '78px 78px 18px 18px';
 const LAUNCH_KAYLA_PAD = 2;
 const LAUNCH_RING_OUTER = Math.round(1.6 * LAUNCH_KAYLA_OUTER_W);
 const LAUNCH_RING_INNER = Math.round(1.45 * LAUNCH_KAYLA_OUTER_W);
-const LAUNCH_KAYLA_TOP_R = Math.round(LAUNCH_KAYLA_OUTER_W / 2);
-const LAUNCH_KAYLA_BOT_R = Math.round((22 / 110) * LAUNCH_KAYLA_OUTER_W);
+const LAUNCH_AVATAR_ZONE_H = 300;
 
 function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false }) {
   const z = compact
     ? {
-        minHeight: `${LAUNCH_KAYLA_OUTER_H}px`,
+        minHeight: '100%',
         perspective: '720px',
         deckW: Math.round(0.92 * LAUNCH_KAYLA_OUTER_W),
         deckH: 28,
@@ -80,12 +81,12 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
         frameMaxW: LAUNCH_KAYLA_OUTER_W - LAUNCH_KAYLA_PAD * 2,
         frameMaxH: LAUNCH_KAYLA_OUTER_H - LAUNCH_KAYLA_PAD * 2,
         translateZ: 20,
-        outerRadius: `${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_BOT_R}px ${LAUNCH_KAYLA_BOT_R}px`,
+        outerRadius: LAUNCH_KAYLA_OUTER_RADIUS,
         pad: LAUNCH_KAYLA_PAD,
         frameBg: 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(252,250,255,0.78))',
         frameShadow:
           '0 1px 0 rgba(255,255,255,0.65) inset, 0 6px 18px -10px rgba(15,10,46,0.15), 0 0 0 0.5px rgba(124,58,237,0.28)',
-        innerRadius: `${LAUNCH_KAYLA_TOP_R - LAUNCH_KAYLA_PAD}px ${LAUNCH_KAYLA_TOP_R - LAUNCH_KAYLA_PAD}px ${LAUNCH_KAYLA_BOT_R - LAUNCH_KAYLA_PAD}px ${LAUNCH_KAYLA_BOT_R - LAUNCH_KAYLA_PAD}px`,
+        innerRadius: LAUNCH_KAYLA_INNER_RADIUS,
         tagBottom: { bottom: '6px', left: '4px', padding: '7px 11px', maxW: 'min(200px, 88vw)', br: 12 },
         tagBodyFs: 12,
         tagTitleFs: 9,
@@ -290,72 +291,157 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false
           </div>
         </div>
       </div>
-      <div
-        style={{
-          position: 'absolute',
-          bottom: z.tagBottom.bottom,
-          left: z.tagBottom.left,
-          zIndex: 3,
-          background: 'linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,240,255,0.78))',
-          backdropFilter: 'blur(14px) saturate(1.2)',
-          WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
-          borderRadius: `${z.tagBottom.br}px`,
-          padding: z.tagBottom.padding,
-          boxShadow: '0 4px 0 rgba(196,181,255,0.35), 0 12px 32px rgba(109,40,217,0.22), 0 0 0 1px rgba(255,255,255,0.5) inset',
-          border: '1px solid rgba(196,181,255,0.45)',
-          animation: 'tagFloat 4s ease-in-out infinite',
-          maxWidth: z.tagBottom.maxW,
-        }}
-      >
-        <div
-          style={{
-            fontSize: `${z.tagTitleFs}px`,
-            fontWeight: 800,
-            color: '#6d28d9',
-            letterSpacing: '0.12em',
-            textShadow: '0 0 20px rgba(167,139,250,0.5)',
-          }}
-        >
-          KAYLA SAYS
-        </div>
-        <div
-          style={{
-            fontSize: `${z.tagBodyFs}px`,
-            fontWeight: 700,
-            color: NAVY,
-            marginTop: compact ? '3px' : '5px',
-            textShadow: '0 1px 0 rgba(255,255,255,0.8)',
-          }}
-        >
-          Hi! I am Kayla
-        </div>
-      </div>
-      <div
-        style={{
-          position: 'absolute',
-          top: z.tagTop.top,
-          right: z.tagTop.right,
-          zIndex: 3,
-          background: 'linear-gradient(145deg, rgba(124,58,237,0.95), rgba(91,33,182,0.92), rgba(76,29,149,0.9))',
-          borderRadius: `${z.tagTop.br}px`,
-          padding: z.tagTop.padding,
-          animation: 'tagFloat2 5s ease-in-out infinite',
-          boxShadow: '0 0 0 1px rgba(255,255,255,0.22) inset, 0 6px 0 rgba(49,27,94,0.5), 0 16px 36px rgba(91,33,182,0.45), 0 0 28px rgba(167,139,250,0.35)',
-          border: '1px solid rgba(196,167,255,0.35)',
-        }}
-      >
-        <span
-          style={{
-            fontSize: `${z.tagTopFs}px`,
-            fontWeight: 800,
-            color: '#f5f3ff',
-            letterSpacing: '0.14em',
-            textShadow: '0 0 12px rgba(255,255,255,0.35)',
-          }}
-        >
-          AI VISION
-        </span>
-      </div>
+      {compact ? (
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: '50%',
+              transform: 'translateX(-120%)',
+              zIndex: 3,
+            }}
+          >
+            <div
+              style={{
+                background: 'linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,240,255,0.78))',
+                backdropFilter: 'blur(14px) saturate(1.2)',
+                WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+                borderRadius: `${z.tagBottom.br}px`,
+                padding: z.tagBottom.padding,
+                boxShadow: '0 4px 0 rgba(196,181,255,0.35), 0 12px 32px rgba(109,40,217,0.22), 0 0 0 1px rgba(255,255,255,0.5) inset',
+                border: '1px solid rgba(196,181,255,0.45)',
+                animation: 'tagFloat 4s ease-in-out infinite',
+                maxWidth: z.tagBottom.maxW,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: `${z.tagTitleFs}px`,
+                  fontWeight: 800,
+                  color: '#6d28d9',
+                  letterSpacing: '0.12em',
+                  textShadow: '0 0 20px rgba(167,139,250,0.5)',
+                }}
+              >
+                KAYLA SAYS
+              </div>
+              <div
+                style={{
+                  fontSize: `${z.tagBodyFs}px`,
+                  fontWeight: 700,
+                  color: NAVY,
+                  marginTop: '3px',
+                  textShadow: '0 1px 0 rgba(255,255,255,0.8)',
+                }}
+              >
+                Hi! I am Kayla
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              position: 'absolute',
+              top: '20px',
+              right: '50%',
+              transform: 'translateX(130%)',
+              zIndex: 3,
+            }}
+          >
+            <div
+              style={{
+                background: 'linear-gradient(145deg, rgba(124,58,237,0.95), rgba(91,33,182,0.92), rgba(76,29,149,0.9))',
+                borderRadius: `${z.tagTop.br}px`,
+                padding: z.tagTop.padding,
+                animation: 'tagFloat2 5s ease-in-out infinite',
+                boxShadow: '0 0 0 1px rgba(255,255,255,0.22) inset, 0 6px 0 rgba(49,27,94,0.5), 0 16px 36px rgba(91,33,182,0.45), 0 0 28px rgba(167,139,250,0.35)',
+                border: '1px solid rgba(196,167,255,0.35)',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: `${z.tagTopFs}px`,
+                  fontWeight: 800,
+                  color: '#f5f3ff',
+                  letterSpacing: '0.14em',
+                  textShadow: '0 0 12px rgba(255,255,255,0.35)',
+                }}
+              >
+                AI VISION
+              </span>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: z.tagBottom.bottom,
+              left: z.tagBottom.left,
+              zIndex: 3,
+              background: 'linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,240,255,0.78))',
+              backdropFilter: 'blur(14px) saturate(1.2)',
+              WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+              borderRadius: `${z.tagBottom.br}px`,
+              padding: z.tagBottom.padding,
+              boxShadow: '0 4px 0 rgba(196,181,255,0.35), 0 12px 32px rgba(109,40,217,0.22), 0 0 0 1px rgba(255,255,255,0.5) inset',
+              border: '1px solid rgba(196,181,255,0.45)',
+              animation: 'tagFloat 4s ease-in-out infinite',
+              maxWidth: z.tagBottom.maxW,
+            }}
+          >
+            <div
+              style={{
+                fontSize: `${z.tagTitleFs}px`,
+                fontWeight: 800,
+                color: '#6d28d9',
+                letterSpacing: '0.12em',
+                textShadow: '0 0 20px rgba(167,139,250,0.5)',
+              }}
+            >
+              KAYLA SAYS
+            </div>
+            <div
+              style={{
+                fontSize: `${z.tagBodyFs}px`,
+                fontWeight: 700,
+                color: NAVY,
+                marginTop: '5px',
+                textShadow: '0 1px 0 rgba(255,255,255,0.8)',
+              }}
+            >
+              Hi! I am Kayla
+            </div>
+          </div>
+          <div
+            style={{
+              position: 'absolute',
+              top: z.tagTop.top,
+              right: z.tagTop.right,
+              zIndex: 3,
+              background: 'linear-gradient(145deg, rgba(124,58,237,0.95), rgba(91,33,182,0.92), rgba(76,29,149,0.9))',
+              borderRadius: `${z.tagTop.br}px`,
+              padding: z.tagTop.padding,
+              animation: 'tagFloat2 5s ease-in-out infinite',
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.22) inset, 0 6px 0 rgba(49,27,94,0.5), 0 16px 36px rgba(91,33,182,0.45), 0 0 28px rgba(167,139,250,0.35)',
+              border: '1px solid rgba(196,167,255,0.35)',
+            }}
+          >
+            <span
+              style={{
+                fontSize: `${z.tagTopFs}px`,
+                fontWeight: 800,
+                color: '#f5f3ff',
+                letterSpacing: '0.14em',
+                textShadow: '0 0 12px rgba(255,255,255,0.35)',
+              }}
+            >
+              AI VISION
+            </span>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -865,6 +951,9 @@ export default function App() {
           position: relative;
           z-index: 1;
         }
+        .sixth-sense-bg.sixth-sense-bg--launch {
+          overflow: visible;
+        }
       `}</style>
 
       <video ref={videoRef} autoPlay playsInline muted aria-hidden style={hiddenVideoStyle} />
@@ -918,7 +1007,7 @@ export default function App() {
 
       {screen === 'launch' && (
         <div
-          className="sixth-sense-bg"
+          className="sixth-sense-bg sixth-sense-bg--launch"
           style={{
             minHeight: '100dvh',
             boxSizing: 'border-box',
@@ -928,82 +1017,102 @@ export default function App() {
             WebkitFontSmoothing: 'antialiased',
             display: 'flex',
             flexDirection: 'column',
+            alignItems: 'center',
           }}
         >
-            <div style={{ padding: '0 20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '20px', flexShrink: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                  <div style={{ width: '26px', height: '26px', background: PURPLE, borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5"/><circle cx="7" cy="7" r="2" fill="white"/></svg>
-                  </div>
-                  <span style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>Sixth Sense</span>
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '420px',
+              padding: '0 20px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingTop: '14px',
+                flexShrink: 0,
+                width: '100%',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <div style={{ width: '26px', height: '26px', background: PURPLE, borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5"/><circle cx="7" cy="7" r="2" fill="white"/></svg>
                 </div>
-                <span style={{ fontSize: '13px', color: '#9d7ef5' }}>Skip</span>
+                <span style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>Sixth Sense</span>
               </div>
-
-              <div style={{ marginTop: '20px', animation: 'fadeUp .55s ease both' }}>
-                <h1
-                  style={{
-                    margin: 0,
-                    fontSize: 'clamp(28px, 7.5vw, 36px)',
-                    fontWeight: 800,
-                    color: NAVY,
-                    lineHeight: 1.12,
-                    letterSpacing: '-0.5px',
-                    textAlign: 'left',
-                  }}
-                >
-                  See the World Through Kayla
-                </h1>
-                <p style={{ margin: '12px 0 0', fontSize: '14px', color: '#6b7280', lineHeight: 1.55, textAlign: 'left', fontWeight: 500 }}>
-                  Real-time vision assistance powered by Kayla
-                </p>
-                <div
-                  style={{
-                    marginTop: '14px',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                    justifyContent: 'flex-start',
-                    alignItems: 'center',
-                  }}
-                >
-                  {['Live Vision', 'Voice Commands', 'SOS Alerts'].map((label, i) => (
-                    <span
-                      key={label}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        padding: '6px 14px',
-                        borderRadius: '999px',
-                        background: 'rgba(255,255,255,0.88)',
-                        backdropFilter: 'blur(12px)',
-                        WebkitBackdropFilter: 'blur(12px)',
-                        border: '0.5px solid rgba(124,58,237,0.45)',
-                        color: PURPLE,
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        animation: 'float 2s ease-in-out infinite',
-                        animationDelay: `${i * 0.3}s`,
-                      }}
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <span style={{ fontSize: '13px', color: '#9d7ef5' }}>Skip</span>
             </div>
 
-          <div style={{ flexShrink: 0 }}>
+            <div style={{ marginTop: '12px', animation: 'fadeUp .55s ease both', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <h1
+                style={{
+                  margin: 0,
+                  fontSize: 'clamp(26px, 7vw, 34px)',
+                  fontWeight: 800,
+                  color: NAVY,
+                  lineHeight: 1.12,
+                  letterSpacing: '-0.5px',
+                  textAlign: 'center',
+                }}
+              >
+                See the World Through Kayla
+              </h1>
+              <p style={{ margin: '8px 0 0', fontSize: '14px', color: '#6b7280', lineHeight: 1.5, textAlign: 'center', fontWeight: 500, maxWidth: '340px' }}>
+                Real-time vision assistance powered by Kayla
+              </p>
+              <div
+                style={{
+                  marginTop: '10px',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '6px',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                {['Live Vision', 'Voice Commands', 'SOS Alerts'].map((label, i) => (
+                  <span
+                    key={label}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '5px 12px',
+                      borderRadius: '999px',
+                      background: 'rgba(255,255,255,0.88)',
+                      backdropFilter: 'blur(12px)',
+                      WebkitBackdropFilter: 'blur(12px)',
+                      border: '0.5px solid rgba(124,58,237,0.45)',
+                      color: PURPLE,
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      animation: 'float 2s ease-in-out infinite',
+                      animationDelay: `${i * 0.3}s`,
+                    }}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ flexShrink: 0, width: '100%', maxWidth: '420px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div
               style={{
                 position: 'relative',
                 width: '100%',
-                minHeight: `${LAUNCH_RING_OUTER + 56}px`,
+                height: `${LAUNCH_AVATAR_ZONE_H}px`,
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginTop: '12px',
+                marginTop: '8px',
                 overflow: 'visible',
               }}
             >
@@ -1012,7 +1121,7 @@ export default function App() {
                   position: 'relative',
                   width: `${LAUNCH_KAYLA_OUTER_W}px`,
                   height: `${LAUNCH_KAYLA_OUTER_H}px`,
-                  borderRadius: `${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_TOP_R}px ${LAUNCH_KAYLA_BOT_R}px ${LAUNCH_KAYLA_BOT_R}px`,
+                  borderRadius: LAUNCH_KAYLA_OUTER_RADIUS,
                   overflow: 'visible',
                   background: 'transparent',
                   border: 'none',
@@ -1026,11 +1135,15 @@ export default function App() {
 
             <div
               style={{
-                padding: '12px 20px max(12px, env(safe-area-inset-bottom, 0px))',
+                width: '100%',
+                padding: '8px 20px max(10px, env(safe-area-inset-bottom, 0px))',
                 boxSizing: 'border-box',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
               }}
             >
-              <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginBottom: '8px' }}>
                 <div style={{ width: '22px', height: '4px', borderRadius: '2px', background: NAVY }} />
                 <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
                 <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
@@ -1038,10 +1151,13 @@ export default function App() {
               <div
                 style={{
                   display: 'flex',
-                  gap: '8px',
+                  flexDirection: 'row',
+                  flexWrap: 'nowrap',
+                  gap: '6px',
                   justifyContent: 'center',
-                  marginBottom: '14px',
-                  flexWrap: 'wrap',
+                  marginBottom: '10px',
+                  width: '100%',
+                  maxWidth: '380px',
                 }}
               >
                 {[
@@ -1052,19 +1168,20 @@ export default function App() {
                   <div
                     key={label}
                     style={{
-                      flex: '1 1 92px',
+                      flex: '1 1 0',
                       minWidth: 0,
-                      padding: '10px 12px',
-                      borderRadius: '14px',
+                      padding: '8px 8px',
+                      borderRadius: '12px',
                       background: 'rgba(255,255,255,0.88)',
                       backdropFilter: 'blur(12px)',
                       WebkitBackdropFilter: 'blur(12px)',
                       border: '0.5px solid rgba(255,255,255,0.65)',
                       boxShadow: '0 4px 16px rgba(91,33,182,0.06)',
+                      textAlign: 'center',
                     }}
                   >
-                    <div style={{ fontSize: '10px', color: '#6b7280', fontWeight: 600, letterSpacing: '0.02em' }}>{label}</div>
-                    <div style={{ fontSize: '15px', fontWeight: 700, color: NAVY, marginTop: '3px' }}>{value}</div>
+                    <div style={{ fontSize: '9px', color: '#6b7280', fontWeight: 600, letterSpacing: '0.02em', lineHeight: 1.2 }}>{label}</div>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: NAVY, marginTop: '2px' }}>{value}</div>
                   </div>
                 ))}
               </div>
@@ -1073,6 +1190,7 @@ export default function App() {
                 onClick={goActive}
                 style={{
                   width: '100%',
+                  maxWidth: '380px',
                   height: '52px',
                   background: '#0f0a2e',
                   border: 'none',
