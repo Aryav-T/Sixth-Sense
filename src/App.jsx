@@ -49,7 +49,78 @@ function shouldApplyNarration(opts, isPaused) {
   return opts.updateNarration === true || !isPaused;
 }
 
-function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
+function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken, compact = false }) {
+  const z = compact
+    ? {
+        minHeight: '135px',
+        perspective: '560px',
+        deckW: 92,
+        deckH: 20,
+        deckBottom: '5%',
+        holo: 118,
+        glowW: 76,
+        glowH: 86,
+        glowBg: 'linear-gradient(145deg, rgba(230,220,255,0.5), rgba(196,167,255,0.18))',
+        ringOuter: 108,
+        ringOuterBorder: '1px dashed rgba(196,167,255,0.32)',
+        ringInner: 96,
+        ringInnerBorder: '1.5px dashed rgba(139,92,246,0.38)',
+        orbTop: '-4px',
+        orbSize: 8,
+        orbML: '-4px',
+        frameMaxW: 106,
+        frameMaxH: 131,
+        translateZ: 16,
+        outerRadius: '55px 55px 22px 22px',
+        pad: 2,
+        frameBg: 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(252,250,255,0.78))',
+        frameShadow:
+          '0 1px 0 rgba(255,255,255,0.65) inset, 0 6px 18px -10px rgba(15,10,46,0.15), 0 0 0 0.5px rgba(124,58,237,0.28)',
+        innerRadius: '53px 53px 20px 20px',
+        tagBottom: { bottom: '4px', left: '2px', padding: '6px 9px', maxW: 'min(132px, 85vw)', br: 11 },
+        tagBodyFs: 11,
+        tagTitleFs: 8,
+        tagTop: { top: '4px', right: '2px', padding: '5px 9px', br: 11 },
+        tagTopFs: 9,
+      }
+    : {
+        minHeight: '160px',
+        perspective: '880px',
+        deckW: 200,
+        deckH: 48,
+        deckBottom: '6%',
+        holo: 248,
+        glowW: 180,
+        glowH: 200,
+        glowBg: 'linear-gradient(145deg, rgba(196,167,255,0.75), rgba(91,33,182,0.45), rgba(139,92,246,0.35))',
+        ringOuter: 225,
+        ringOuterBorder: '1px dashed rgba(196,167,255,0.35)',
+        ringInner: 200,
+        ringInnerBorder: '1.5px dashed rgba(139,92,246,0.45)',
+        orbTop: '-6px',
+        orbSize: 11,
+        orbML: '-5.5px',
+        frameMaxW: 224,
+        frameMaxH: 286,
+        translateZ: 36,
+        outerRadius: '26px',
+        pad: 2,
+        frameBg: 'linear-gradient(145deg, rgba(255,255,255,0.55), rgba(167,139,250,0.35), rgba(91,33,182,0.5))',
+        frameShadow: `
+              0 1px 0 rgba(255,255,255,0.45) inset,
+              0 -2px 12px rgba(91,33,182,0.35) inset,
+              0 28px 56px -14px rgba(15,10,46,0.55),
+              0 12px 0 -4px rgba(91,33,182,0.25),
+              0 0 48px rgba(124,58,237,0.35)
+            `,
+        innerRadius: '24px',
+        tagBottom: { bottom: '8px', left: '6px', padding: '11px 15px', maxW: 'min(210px, 56%)', br: 16 },
+        tagBodyFs: 14,
+        tagTitleFs: 10,
+        tagTop: { top: '6px', right: '6px', padding: '9px 14px', br: 14 },
+        tagTopFs: 11,
+      };
+
   return (
     <div
       style={{
@@ -59,8 +130,8 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: '160px',
-        perspective: '880px',
+        minHeight: z.minHeight,
+        perspective: z.perspective,
         perspectiveOrigin: '50% 40%',
       }}
     >
@@ -69,9 +140,9 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
         style={{
           position: 'absolute',
           left: '50%',
-          bottom: '6%',
-          width: '200px',
-          height: '48px',
+          bottom: z.deckBottom,
+          width: `${z.deckW}px`,
+          height: `${z.deckH}px`,
           transformStyle: 'preserve-3d',
           background: 'radial-gradient(ellipse 80% 100% at 50% 50%, rgba(124,58,237,0.45), rgba(91,33,182,0.12) 45%, transparent 72%)',
           filter: 'blur(10px)',
@@ -88,8 +159,8 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
           top: 0,
           bottom: 0,
           margin: 'auto',
-          width: '248px',
-          height: '248px',
+          width: `${z.holo}px`,
+          height: `${z.holo}px`,
           borderRadius: '50%',
           background: 'conic-gradient(from 210deg, transparent 0deg, rgba(167,139,250,0.12) 60deg, transparent 120deg, rgba(196,181,255,0.1) 200deg, transparent 280deg)',
           animation: 'holoSweep 14s linear infinite',
@@ -100,9 +171,9 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
       <div
         style={{
           position: 'absolute',
-          width: '180px',
-          height: '200px',
-          background: 'linear-gradient(145deg, rgba(196,167,255,0.75), rgba(91,33,182,0.45), rgba(139,92,246,0.35))',
+          width: `${z.glowW}px`,
+          height: `${z.glowH}px`,
+          background: z.glowBg,
           borderRadius: '50% 50% 42% 42%',
           filter: 'blur(28px)',
           animation: 'glowPulse 3s ease-in-out infinite',
@@ -121,10 +192,10 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
           top: 0,
           bottom: 0,
           margin: 'auto',
-          width: '225px',
-          height: '225px',
+          width: `${z.ringOuter}px`,
+          height: `${z.ringOuter}px`,
           borderRadius: '50%',
-          border: '1px dashed rgba(196,167,255,0.35)',
+          border: z.ringOuterBorder,
           boxShadow: '0 0 24px rgba(124,58,237,0.25), inset 0 0 22px rgba(139,92,246,0.08)',
           animation: 'spin2 18s linear infinite',
           zIndex: 0,
@@ -139,10 +210,10 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
           top: 0,
           bottom: 0,
           margin: 'auto',
-          width: '200px',
-          height: '200px',
+          width: `${z.ringInner}px`,
+          height: `${z.ringInner}px`,
           borderRadius: '50%',
-          border: '1.5px dashed rgba(139,92,246,0.45)',
+          border: z.ringInnerBorder,
           boxShadow: '0 0 18px rgba(167,139,250,0.3), inset 0 0 16px rgba(124,58,237,0.06)',
           animation: 'spin1 12s linear infinite',
           zIndex: 1,
@@ -152,11 +223,11 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
         <div
           style={{
             position: 'absolute',
-            top: '-6px',
+            top: z.orbTop,
             left: '50%',
-            marginLeft: '-5.5px',
-            width: '11px',
-            height: '11px',
+            marginLeft: z.orbML,
+            width: `${z.orbSize}px`,
+            height: `${z.orbSize}px`,
             borderRadius: '50%',
             background: 'radial-gradient(circle at 30% 30%, #e9d5ff, #7c3aed 55%, #4c1d95)',
             boxShadow: '0 0 10px rgba(196,167,255,0.95), 0 0 22px rgba(124,58,237,0.85), 0 0 2px rgba(255,255,255,0.9) inset',
@@ -170,8 +241,8 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
           zIndex: 2,
           width: '100%',
           height: '100%',
-          maxWidth: '224px',
-          maxHeight: '286px',
+          maxWidth: `${z.frameMaxW}px`,
+          maxHeight: `${z.frameMaxH}px`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -180,23 +251,17 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
       >
         <div
           style={{
-            transform: 'translateZ(36px)',
+            transform: `translateZ(${z.translateZ}px)`,
             transformStyle: 'preserve-3d',
-            borderRadius: '26px',
-            padding: '2px',
-            background: 'linear-gradient(145deg, rgba(255,255,255,0.55), rgba(167,139,250,0.35), rgba(91,33,182,0.5))',
-            boxShadow: `
-              0 1px 0 rgba(255,255,255,0.45) inset,
-              0 -2px 12px rgba(91,33,182,0.35) inset,
-              0 28px 56px -14px rgba(15,10,46,0.55),
-              0 12px 0 -4px rgba(91,33,182,0.25),
-              0 0 48px rgba(124,58,237,0.35)
-            `,
+            borderRadius: z.outerRadius,
+            padding: `${z.pad}px`,
+            background: z.frameBg,
+            boxShadow: z.frameShadow,
           }}
         >
           <div
             style={{
-              borderRadius: '24px',
+              borderRadius: z.innerRadius,
               overflow: 'hidden',
               background: 'transparent',
               boxShadow: '0 0 0 1px rgba(255,255,255,0.2) inset',
@@ -208,7 +273,7 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
               livekitToken={livekitToken}
               videoStyle={{
                 animation: 'float3d 5.5s ease-in-out infinite',
-                borderRadius: '24px',
+                borderRadius: z.innerRadius,
                 transformStyle: 'preserve-3d',
                 filter: 'saturate(1.05) contrast(1.03)',
               }}
@@ -219,23 +284,23 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
       <div
         style={{
           position: 'absolute',
-          bottom: '8px',
-          left: '6px',
+          bottom: z.tagBottom.bottom,
+          left: z.tagBottom.left,
           zIndex: 3,
           background: 'linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,240,255,0.78))',
           backdropFilter: 'blur(14px) saturate(1.2)',
           WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
-          borderRadius: '16px',
-          padding: '11px 15px',
+          borderRadius: `${z.tagBottom.br}px`,
+          padding: z.tagBottom.padding,
           boxShadow: '0 4px 0 rgba(196,181,255,0.35), 0 12px 32px rgba(109,40,217,0.22), 0 0 0 1px rgba(255,255,255,0.5) inset',
           border: '1px solid rgba(196,181,255,0.45)',
           animation: 'tagFloat 4s ease-in-out infinite',
-          maxWidth: 'min(210px, 56%)',
+          maxWidth: z.tagBottom.maxW,
         }}
       >
         <div
           style={{
-            fontSize: '10px',
+            fontSize: `${z.tagTitleFs}px`,
             fontWeight: 800,
             color: '#6d28d9',
             letterSpacing: '0.12em',
@@ -246,10 +311,10 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
         </div>
         <div
           style={{
-            fontSize: '14px',
+            fontSize: `${z.tagBodyFs}px`,
             fontWeight: 700,
             color: NAVY,
-            marginTop: '5px',
+            marginTop: compact ? '3px' : '5px',
             textShadow: '0 1px 0 rgba(255,255,255,0.8)',
           }}
         >
@@ -259,12 +324,12 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
       <div
         style={{
           position: 'absolute',
-          top: '6px',
-          right: '6px',
+          top: z.tagTop.top,
+          right: z.tagTop.right,
           zIndex: 3,
           background: 'linear-gradient(145deg, rgba(124,58,237,0.95), rgba(91,33,182,0.92), rgba(76,29,149,0.9))',
-          borderRadius: '14px',
-          padding: '9px 14px',
+          borderRadius: `${z.tagTop.br}px`,
+          padding: z.tagTop.padding,
           animation: 'tagFloat2 5s ease-in-out infinite',
           boxShadow: '0 0 0 1px rgba(255,255,255,0.22) inset, 0 6px 0 rgba(49,27,94,0.5), 0 16px 36px rgba(91,33,182,0.45), 0 0 28px rgba(167,139,250,0.35)',
           border: '1px solid rgba(196,167,255,0.35)',
@@ -272,7 +337,7 @@ function KaylaAvatarStage({ avatarRef, livekitUrl, livekitToken }) {
       >
         <span
           style={{
-            fontSize: '11px',
+            fontSize: `${z.tagTopFs}px`,
             fontWeight: 800,
             color: '#f5f3ff',
             letterSpacing: '0.14em',
@@ -868,58 +933,25 @@ export default function App() {
               </div>
 
               <div style={{ marginTop: '20px', animation: 'fadeUp .55s ease both' }}>
-                <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
-                  <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, color: NAVY, lineHeight: 1.15, letterSpacing: '-0.4px', textAlign: 'left' }}>
-                    Your AI Eyes
-                  </h1>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
-                    {[0, 1].map((i) => (
-                      <div
-                        key={i}
-                        style={{
-                          position: 'relative',
-                          width: '48px',
-                          height: '48px',
-                          flexShrink: 0,
-                          borderRadius: '50%',
-                          overflow: 'hidden',
-                          transformOrigin: 'center center',
-                          animation: 'eyeBlink 4s ease-in-out infinite',
-                          animationDelay: `${i * 0.1}s`,
-                        }}
-                        aria-hidden
-                      >
-                        <svg width="48" height="48" viewBox="0 0 48 48" style={{ display: 'block', position: 'absolute', left: 0, top: 0 }}>
-                          <circle cx="24" cy="24" r="21" fill="#fff" stroke="#0f0a2e" strokeWidth="2.5" />
-                        </svg>
-                        <div
-                          style={{
-                            position: 'absolute',
-                            left: 0,
-                            top: 0,
-                            right: 0,
-                            bottom: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            animation: 'eyeRoam 3s ease-in-out infinite',
-                            animationDelay: `${i * 0.35}s`,
-                          }}
-                        >
-                          <svg width="18" height="18" viewBox="0 0 18 18" style={{ display: 'block' }}>
-                            <circle cx="9" cy="9" r="9" fill="#0f0a2e" />
-                          </svg>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <p style={{ margin: '10px 0 0', fontSize: '13px', color: '#7c6fa0', lineHeight: 1.5, textAlign: 'left' }}>
+                <h1
+                  style={{
+                    margin: 0,
+                    fontSize: 'clamp(28px, 7.5vw, 36px)',
+                    fontWeight: 800,
+                    color: NAVY,
+                    lineHeight: 1.12,
+                    letterSpacing: '-0.5px',
+                    textAlign: 'left',
+                  }}
+                >
+                  See the World Through Kayla
+                </h1>
+                <p style={{ margin: '12px 0 0', fontSize: '14px', color: '#6b7280', lineHeight: 1.55, textAlign: 'left', fontWeight: 500 }}>
                   Real-time vision assistance powered by Kayla
                 </p>
                 <div
                   style={{
-                    marginTop: '16px',
+                    marginTop: '14px',
                     display: 'flex',
                     flexWrap: 'wrap',
                     gap: '8px',
@@ -933,13 +965,12 @@ export default function App() {
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '6px',
                         padding: '6px 14px',
                         borderRadius: '999px',
-                        background: 'rgba(255,255,255,0.82)',
-                        backdropFilter: 'blur(10px)',
-                        WebkitBackdropFilter: 'blur(10px)',
-                        border: '0.5px solid rgba(196,181,255,0.45)',
+                        background: 'rgba(255,255,255,0.88)',
+                        backdropFilter: 'blur(12px)',
+                        WebkitBackdropFilter: 'blur(12px)',
+                        border: '0.5px solid rgba(124,58,237,0.45)',
                         color: PURPLE,
                         fontSize: '13px',
                         fontWeight: 600,
@@ -947,9 +978,6 @@ export default function App() {
                         animationDelay: `${i * 0.3}s`,
                       }}
                     >
-                      <span style={{ color: PURPLE, fontSize: '10px', lineHeight: 1 }} aria-hidden>
-                        ●
-                      </span>
                       {label}
                     </span>
                   ))}
@@ -962,68 +990,28 @@ export default function App() {
               style={{
                 position: 'relative',
                 width: '100%',
-                height: '320px',
+                minHeight: '200px',
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginTop: '8px',
+                marginTop: '16px',
+                overflow: 'visible',
               }}
             >
               <div
                 style={{
-                  position: 'absolute',
-                  width: '360px',
-                  height: '360px',
-                  borderRadius: '50%',
-                  border: '1px dashed rgba(139,92,246,0.3)',
-                  top: '50%',
-                  left: '50%',
-                  animation: 'ringRotate 14s linear infinite',
-                  zIndex: 0,
-                  pointerEvents: 'none',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  width: '295px',
-                  height: '295px',
-                  borderRadius: '50%',
-                  border: '1.5px solid rgba(139,92,246,0.2)',
-                  top: '50%',
-                  left: '50%',
-                  animation: 'ringRotate 9s linear infinite reverse',
-                  zIndex: 0,
-                  pointerEvents: 'none',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  width: '235px',
-                  height: '235px',
-                  borderRadius: '50%',
-                  background: 'rgba(196,176,255,0.15)',
-                  top: '50%',
-                  left: '50%',
-                  animation: 'ringPulse 3s ease-in-out infinite',
-                  zIndex: 0,
-                  pointerEvents: 'none',
-                }}
-              />
-              <div
-                style={{
                   position: 'relative',
-                  width: 'calc(100% - 40px)',
-                  height: '300px',
-                  borderRadius: '28px',
-                  overflow: 'hidden',
-                  border: '3px solid rgba(255,255,255,0.85)',
-                  background: 'linear-gradient(160deg, #c4b0ff, #9d7ef5, #7c3aed)',
+                  width: '110px',
+                  height: '135px',
+                  borderRadius: '55px 55px 22px 22px',
+                  overflow: 'visible',
+                  background: 'transparent',
+                  border: 'none',
+                  boxShadow: 'none',
                   zIndex: 1,
                 }}
               >
-                <KaylaAvatarStage avatarRef={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} />
+                <KaylaAvatarStage avatarRef={kaylaRef} livekitUrl={livekitUrl} livekitToken={livekitToken} compact />
               </div>
             </div>
 
@@ -1037,6 +1025,39 @@ export default function App() {
                 <div style={{ width: '22px', height: '4px', borderRadius: '2px', background: NAVY }} />
                 <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
                 <div style={{ width: '8px', height: '4px', borderRadius: '2px', background: '#d1c4ff' }} />
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                  justifyContent: 'center',
+                  marginBottom: '14px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                {[
+                  { label: 'Response Time', value: '~1.2s' },
+                  { label: 'Accuracy', value: '98.4%' },
+                  { label: 'Users', value: '2.4M' },
+                ].map(({ label, value }) => (
+                  <div
+                    key={label}
+                    style={{
+                      flex: '1 1 92px',
+                      minWidth: 0,
+                      padding: '10px 12px',
+                      borderRadius: '14px',
+                      background: 'rgba(255,255,255,0.88)',
+                      backdropFilter: 'blur(12px)',
+                      WebkitBackdropFilter: 'blur(12px)',
+                      border: '0.5px solid rgba(255,255,255,0.65)',
+                      boxShadow: '0 4px 16px rgba(91,33,182,0.06)',
+                    }}
+                  >
+                    <div style={{ fontSize: '10px', color: '#6b7280', fontWeight: 600, letterSpacing: '0.02em' }}>{label}</div>
+                    <div style={{ fontSize: '15px', fontWeight: 700, color: NAVY, marginTop: '3px' }}>{value}</div>
+                  </div>
+                ))}
               </div>
               <button
                 type="button"
