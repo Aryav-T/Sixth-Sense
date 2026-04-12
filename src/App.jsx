@@ -1211,16 +1211,16 @@ export default function App() {
                 }}
               >
                 {[
-                  { label: 'Response Time', value: '~1.2s' },
-                  { label: 'Accuracy', value: '98.4%' },
-                  { label: 'Users', value: '2.4M' },
-                ].map(({ label, value }) => (
+                  { id: 'free', text: '100% Free' },
+                  { id: 'a11y', text: '♿ Accessibility First' },
+                  { id: 'ai', text: 'AI powered' },
+                ].map(({ id, text }) => (
                   <div
-                    key={label}
+                    key={id}
                     style={{
                       flex: '1 1 0',
                       minWidth: 0,
-                      padding: '8px 8px',
+                      padding: '10px 6px',
                       borderRadius: '12px',
                       background: 'rgba(255,255,255,0.88)',
                       backdropFilter: 'blur(12px)',
@@ -1228,10 +1228,22 @@ export default function App() {
                       border: '0.5px solid rgba(255,255,255,0.65)',
                       boxShadow: '0 4px 16px rgba(91,33,182,0.06)',
                       textAlign: 'center',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
                   >
-                    <div style={{ fontSize: '9px', color: '#6b7280', fontWeight: 600, letterSpacing: '0.02em', lineHeight: 1.2 }}>{label}</div>
-                    <div style={{ fontSize: '14px', fontWeight: 700, color: NAVY, marginTop: '2px' }}>{value}</div>
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: NAVY,
+                        lineHeight: 1.25,
+                        letterSpacing: '0.01em',
+                      }}
+                    >
+                      {text}
+                    </div>
                   </div>
                 ))}
               </div>
